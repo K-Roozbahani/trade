@@ -1,0 +1,119 @@
+
+<h1>مشاهدات بازار</h1>
+
+<form method="get">
+
+    <div>
+        <label for="id_search">جست‌وجو</label>
+        {{ filter.form.search }}
+    </div>
+
+    <div>
+        <label for="id_instrument">نماد معاملاتی</label>
+        {{ filter.form.instrument }}
+    </div>
+
+    <div>
+        <label for="id_market_session">سشن بازار</label>
+        {{ filter.form.market_session }}
+    </div>
+
+    <div>
+        <label for="id_market_condition">وضعیت بازار</label>
+        {{ filter.form.market_condition }}
+    </div>
+
+    <div>
+        <label for="id_tag">برچسب</label>
+        {{ filter.form.tag }}
+    </div>
+
+    <div>
+        <label for="id_date_from">از تاریخ</label>
+        {{ filter.form.date_from }}
+    </div>
+
+    <div>
+        <label for="id_date_to">تا تاریخ</label>
+        {{ filter.form.date_to }}
+    </div>
+
+    <button type="submit">اعمال فیلتر</button>
+
+    <a href="{% url 'market:observation-list' %}">
+        پاک کردن فیلترها
+    </a>
+
+</form>
+
+<hr>
+
+{% for observation in observations %}
+
+    <article>
+        <h3>{{ observation.instrument.symbol }}</h3>
+
+        <p>زمان مشاهده: {{ observation.observed_at }}</p>
+
+        <p>قیمت: {{ observation.current_price }}</p>
+
+        <p>
+            وضعیت بازار:
+            {{ observation.get_market_condition_display }}
+        </p>
+
+        <p>
+            سشن:
+            {{ observation.get_market_session_display|default:"-" }}
+        </p>
+
+        <p>
+            برچسب‌ها:
+            {% for tag in observation.tags.all %}
+                {{ tag.name }}
+            {% empty %}
+                -
+            {% endfor %}
+        </p>
+    </article>
+
+{% empty %}
+
+    <p>هیچ مشاهده‌ای پیدا نشد.</p>
+
+{% endfor %}
+
+<hr>
+
+{% if is_paginated %}
+
+    <div class="pagination">
+
+        {% if page_obj.has_previous %}
+            <a href="?{% for key, value in filter.data.items %}{% if key != 'page' and value %}{{ key }}={{ value|urlencode }}&{% endif %}{% endfor %}page=1">
+                اولین
+            </a>
+
+            <a href="?{% for key, value in filter.data.items %}{% if key != 'page' and value %}{{ key }}={{ value|urlencode }}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}">
+                قبلی
+            </a>
+        {% endif %}
+
+        <span>
+            صفحه {{ page_obj.number }}
+            از {{ page_obj.paginator.num_pages }}
+        </span>
+
+        {% if page_obj.has_next %}
+            <a href="?{% for key, value in filter.data.items %}{% if key != 'page' and value %}{{ key }}={{ value|urlencode }}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}">
+                بعدی
+            </a>
+
+            <a href="?{% for key, value in filter.data.items %}{% if key != 'page' and value %}{{ key }}={{ value|urlencode }}&{% endif %}{% endfor %}page={{ page_obj.paginator.num_pages }}">
+                آخرین
+            </a>
+        {% endif %}
+
+    </div>
+
+{% endif %}
