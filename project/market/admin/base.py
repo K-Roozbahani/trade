@@ -28,6 +28,7 @@ from market.models import (
     ScenarioImage,
     ScenarioNote,
     Tag,
+    Timeframe,
 )
 
 
@@ -84,7 +85,10 @@ class ObservationTimeframeAdmin(admin.ModelAdmin):
         "observation__instrument__symbol",
         "timeframe",
     )
-    autocomplete_fields = ("observation",)
+    autocomplete_fields = (
+        "observation",
+        "timeframe",
+    )
 
 
 @admin.register(FeatureCategory)
@@ -423,3 +427,22 @@ class MarketReviewNoteAdmin(admin.ModelAdmin):
         "market_review__observation__instrument__symbol",
     )
     autocomplete_fields = ("market_review",)
+
+@admin.register(Timeframe)
+class TimeframeAdmin(admin.ModelAdmin):
+    list_display = (
+        "name",
+        "code",
+        "is_active",
+        "created_at",
+    )
+    list_filter = (
+        "is_active",
+    )
+    search_fields = (
+        "name",
+        "code",
+    )
+    ordering = (
+        "name",
+    )

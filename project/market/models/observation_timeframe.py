@@ -12,8 +12,10 @@ class ObservationTimeframe(BaseModel):
         related_name="timeframes",
         verbose_name="Observation",
     )
-    timeframe = models.CharField(
-        max_length=20,
+    timeframe = models.ForeignKey(
+        "market.Timeframe",
+        on_delete=models.PROTECT,
+        related_name="observations",
         verbose_name="Timeframe",
     )
     direction = models.CharField(
