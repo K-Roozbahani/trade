@@ -1,5 +1,13 @@
-from django.urls import include, path
+from django.urls import path
+
+from market.views.observation import ObservationListView
+
+app_name = "market"
 
 urlpatterns = [
-    path("market/", include("market.urls")),
+    path(
+        "observations/",
+        ObservationListView.as_view(),
+        name="observation-list",
+    ),
 ]
