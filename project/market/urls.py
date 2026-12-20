@@ -1,6 +1,13 @@
+
 from django.urls import path
 
-from market.views.observation import ObservationListView
+from market.views.observation import (
+    ObservationCreateView,
+    ObservationDeleteView,
+    ObservationDetailView,
+    ObservationListView,
+    ObservationUpdateView,
+)
 
 app_name = "market"
 
@@ -9,5 +16,25 @@ urlpatterns = [
         "observations/",
         ObservationListView.as_view(),
         name="observation-list",
+    ),
+    path(
+        "observations/create/",
+        ObservationCreateView.as_view(),
+        name="observation-create",
+    ),
+    path(
+        "observations/<int:pk>/",
+        ObservationDetailView.as_view(),
+        name="observation-detail",
+    ),
+    path(
+        "observations/<int:pk>/update/",
+        ObservationUpdateView.as_view(),
+        name="observation-update",
+    ),
+    path(
+        "observations/<int:pk>/delete/",
+        ObservationDeleteView.as_view(),
+        name="observation-delete",
     ),
 ]
