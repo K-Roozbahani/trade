@@ -1,0 +1,163 @@
+
+<h1>جزئیات مشاهده بازار</h1>
+
+<div>
+    <a href="{% url 'market:observation-update' observation.pk %}">
+        ویرایش مشاهده
+    </a>
+
+    <a href="{% url 'market:observation-delete' observation.pk %}">
+        حذف مشاهده
+    </a>
+
+    <a href="{% url 'market:observation-list' %}">
+        بازگشت به فهرست
+    </a>
+</div>
+
+<hr>
+
+<h2>اطلاعات اصلی</h2>
+
+<p>نماد: {{ observation.instrument.symbol }}</p>
+<p>نام: {{ observation.instrument.name }}</p>
+<p>دسته دارایی: {{ observation.instrument.get_asset_class_display }}</p>
+<p>بازار: {{ observation.instrument.market }}</p>
+<p>زمان مشاهده: {{ observation.observed_at }}</p>
+<p>قیمت فعلی: {{ observation.current_price }}</p>
+<p>سشن: {{ observation.get_market_session_display|default:"-" }}</p>
+<p>وضعیت بازار: {{ observation.get_market_condition_display }}</p>
+
+<hr>
+
+<h2>تایم‌فریم‌ها</h2>
+
+{% for timeframe in observation.timeframes.all %}
+    <article>
+        <h3>{{ timeframe.timeframe }}</h3>
+        <p>جهت بازار: {{ timeframe.get_direction_display }}</p>
+
+        <h4>تصاویر</h4>
+        {% for image in timeframe.images.all %}
+            <div>
+                <img src="{{ image.image.url }}" alt="تصویر تایم‌فریم" width="300">
+            </div>
+        {% empty %}
+            <p>تصویری ثبت نشده است.</p>
+        {% endfor %}
+
+        <h4>یادداشت‌ها</h4>
+        {% for note in timeframe.notes.all %}
+            <div>
+                <strong>{{ note.title }}</strong>
+                <p>{{ note.content|linebreaks }}</p>
+            </div>
+        {% empty %}
+            <p>یادداشتی ثبت نشده است.</p>
+        {% endfor %}
+
+        <h4>شواهد</h4>
+        {% for feature in timeframe.features.all %}
+            <p>
+                {{ feature.feature.name }}
+            </p>
+        {% empty %}
+            <p>شواهدی ثبت نشده است.</p>
+        {% endfor %}
+
+        <h4>ساختارهای بازار</h4>
+        {% for level in timeframe.market_levels.all %}
+            <p>
+                {{ level.market_level.name }}
+                ({{ level.market_level.symbol }})
+            </p>
+        {% empty %}
+            <p>ساختاری ثبت نشده است.</p>
+        {% endfor %}
+    </article>
+{% empty %}
+    <p>تایم‌فریمی ثبت نشده است.</p>
+{% endfor %}
+
+<hr>
+
+<h2>سناریوها</h2>
+
+{% for scenario in observation.scenarios.all %}
+    <article>
+        <h3>{{ scenario.get_direction_display }}</h3>
+        <p>قیمت: {{ scenario.price }}</p>
+        <p>حد ضرر: {{ scenario.stop_loss }}</p>
+        <p>حد سود: {{ scenario.take_profit }}</p>
+        <p>ریسک به ریوارد: {{ scenario.risk_reward }}</p>
+        <p>معامله واقعی: {{ scenario.real|yesno:"بله،خیر" }}</p>
+
+        <p>
+            نتیجه:
+            {% if scenario.result is None %}
+                نامشخص
+            {% elif scenario.result %}
+                موفق
+            {% else %}
+                ناموفق
+            {% endif %}
+        </p>
+
+        <p>زمان شروع: {{ scenario.start_time }}</p>
+    </article>
+{% empty %}
+    <p>سناریویی ثبت نشده است.</p>
+{% endfor %}
+
+<hr>
+
+<h2>بررسی‌های بازار</h2>
+
+{% for review in observation.reviews.all %}
+    <article>
+        <p>زمان بررسی: {{ review.reviewed_at }}</p>
+        <p>تایم‌فریم: {{ review.observation_timeframe.timeframe|default:"-" }}</p>
+        <p>قیمت شروع: {{ review.start_price }}</p>
+        <p>قیمت پایان: {{ review.end_price }}</p>
+        <p>بالاترین قیمت: {{ review.highest_price }}</p>
+        <p>پایین‌ترین قیمت: {{ review.lowest_price }}</p>
+        <p>جهت واقعی: {{ review.get_actual_direction_display }}</p>
+    </article>
+{% empty %}
+    <p>بررسی بازاری ثبت نشده است.</p>
+{% endfor %}
+
+<hr>
+
+<h2>تصاویر عمومی مشاهده</h2>
+
+{% for image in observation.images.all %}
+    <div>
+        <img src="{{ image.image.url }}" alt="تصویر مشاهده" width="300">
+    </div>
+{% empty %}
+    <p>تصویری ثبت نشده است.</p>
+{% endfor %}
+
+<hr>
+
+<h2>یادداشت‌های عمومی</h2>
+
+{% for note in observation.notes.all %}
+    <article>
+        <strong>{{ note.title }}</strong>
+        <p>{{ note.content|linebreaks }}</p>
+    </article>
+{% empty %}
+    <p>یادداشتی ثبت نشده است.</p>
+{% endfor %}
+
+<hr>
+
+<h2>برچسب‌ها</h2>
+
+{% for tag in observation.tags.all %}
+    <span>{{ tag.name }}</span>
+{% empty %}
+    <p>برچسبی ثبت نشده است.</p>
+{% endfor %}

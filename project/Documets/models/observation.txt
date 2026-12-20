@@ -1,0 +1,815 @@
+# مستند ساختار مدل‌های پروژه Trading Research
+
+**نسخه:** 1.0
+**اپلیکیشن:** `market`
+**فریم‌ورک:** Django
+**پایگاه داده:** PostgreSQL
+**وضعیت:** مبنای توسعه و نگهداری پروژه
+
+---
+
+# 1. هدف پروژه
+
+هدف پروژه، ایجاد یک سیستم شخصی برای ثبت، تحقیق و تحلیل رفتار بازارهای مالی است.
+
+سیستم باید امکان ثبت و بررسی موارد زیر را فراهم کند:
+
+- موقعیت‌های بازار (Observation)
+- تحلیل بازار در تایم‌فریم‌های مختلف
+- شواهد و ویژگی‌های تکنیکال (Feature)
+- ساختارهای بازار (Market Level)
+- سناریوهای احتمالی (Scenario)
+- نتایج واقعی حرکت بازار (Market Review)
+- تصاویر و یادداشت‌های مرتبط
+- برچسب‌گذاری و جست‌وجوی اطلاعات
+
+ثبت Observation به انجام معامله وابسته نیست. ممکن است یک موقعیت صرفاً برای تحقیق و بررسی ثبت شود.
+
+# 2. ساختار فایل‌های مدل‌ها
+
+مدل‌ها بر اساس موجودیت و مسئولیت در فایل‌های جداگانه قرار گرفته‌اند.
+
+```text
+market/
+├── models/
+│   ├── __init__.py
+│   ├── common.py
+│   ├── instrument.py
+│   ├── observation.py
+│   ├── observation_timeframe.py
+│   ├── feature.py
+│   ├── market_level.py
+│   ├── scenario.py
+│   ├── market_review.py
+│   └── tag.py
+└── constants.py
+```
+
+# 3. مدل‌های پایه (Common)
+
+فایل: `models/common.py`
+
+سه مدل Abstract برای استفاده مجدد در سایر مدل‌ها تعریف شده است.
+
+## 3.1. BaseModel
+
+مدل پایه برای موجودیت‌های اصلی.
+
+| فیلد | نوع | توضیحات |
+|---|---|---|
+| created_at | DateTimeField | زمان ایجاد |
+| updated_at | DateTimeField | زمان آخرین ویرایش |
+| is_active | BooleanField | وضعیت فعال بودن |
+
+تمام مدل‌های اصلی پروژه از این کلاس ارث‌بری می‌کنند.
+
+## 3.2. BaseImage
+
+مدل پایه تصاویر.
+
+| فیلد | نوع | توضیحات |
+|---|---|---|
+| image | ImageField | فایل تصویر |
+| created_at | DateTimeField | زمان ایجاد |
+
+## 3.3. BaseNote
+
+مدل پایه یادداشت‌ها.
+
+| فیلد | نوع | توضیحات |
+|---|---|---|
+| title | CharField(255) | عنوان یادداشت |
+| content | TextField | محتوای یادداشت |
+| created_at | DateTimeField | زمان ایجاد |
+| updated_at | DateTimeField | زمان آخرین ویرایش |
+
+BaseImage و BaseNote مستقیماً از `models.Model` ارث‌بری می‌کنند و Abstract هستند.
+
+# 4. Instrument
+
+فایل: `models/instrument.py`
+
+اطلاعات نمادهای معاملاتی.
+
+### فیلدها
+
+| فیلد | نوع | توضیحات |
+|---|---|---|
+| symbol | CharField(50) | نماد معاملاتی، یکتا |
+| name | CharField(255) | نام نماد |
+| asset_class | CharField(20) | دسته دارایی |
+| market | CharField(100) | بازار مربوطه |
+| base_currency | CharField(20) | ارز پایه، اختیاری |
+| quote_currency | CharField(20) | ارز مظنه، اختیاری |
+| created_at | DateTimeField | زمان ایجاد |
+| updated_at | DateTimeField | زمان ویرایش |
+| is_active | BooleanField | وضعیت فعال |
+
+### مقادیر AssetClass
+
+- FOREX
+- CRYPTO
+- STOCKS
+- INDICES
+- COMMODITIES
+- FUTURES
+- OTHER
+
+### روابط
+
+- هر Instrument می‌تواند چند Observation داشته باشد.
+- Observation به Instrument با ForeignKey متصل است.
+
+### سیاست حذف
+
+رابطه Observation با Instrument از نوع PROTECT است.
+
+در صورت استفاده از نماد در Observation، حذف آن مجاز نیست. برای خارج کردن نماد از چرخه استفاده، آن را غیرفعال می‌کنیم.
+
+# 5. Observation
+
+فایل: `models/observation.py`
+
+مدل مرکزی سیستم و نماینده یک موقعیت بازار در زمان مشخص.
+
+### فیلدها
+
+| فیلد | نوع | توضیحات |
+|---|---|---|
+| instrument | ForeignKey | نماد معاملاتی |
+| observed_at | DateTimeField | زمان مشاهده |
+| current_price | DecimalField(20, 8) | قیمت هنگام ثبت |
+| market_session | CharField(20) | سشن بازار، اختیاری |
+| market_condition | CharField(20) | وضعیت بازار |
+| created_at | DateTimeField | زمان ایجاد |
+| updated_at | DateTimeField | زمان ویرایش |
+| is_active | BooleanField | وضعیت فعال |
+
+### مقادیر MarketSession
+
+- ASIAN
+- LONDON
+- NEW_YORK
+- OVERLAP
+- OTHER
+
+### مقادیر MarketCondition
+
+- TRENDING
+- RANGING
+- VOLATILE
+- CONSOLIDATING
+- UNCLEAR
+
+رویدادهایی مانند جنگ، اخبار اقتصادی، CPI و NFP از طریق Tag مشخص می‌شوند.
+
+### روابط
+
+- Instrument: ForeignKey
+- Tag: ManyToMany با مدل واسط ObservationTag
+- ObservationTimeframe: یک به چند
+- Scenario: یک به چند
+- MarketReview: یک به چند
+- ObservationImage: یک به چند
+- ObservationNote: یک به چند
+
+### سیاست حذف
+
+حذف Observation باعث حذف اطلاعات اختصاصی وابسته به آن می‌شود.
+
+Tagهای متصل و Instrument حذف نمی‌شوند.
+
+# 6. ObservationTimeframe
+
+فایل: `models/observation_timeframe.py`
+
+برای ثبت تحلیل یک Observation در تایم‌فریم‌های مختلف.
+
+### فیلدها
+
+| فیلد | نوع | توضیحات |
+|---|---|---|
+| observation | ForeignKey | مشاهده بازار |
+| timeframe | CharField(20) | تایم‌فریم |
+| direction | CharField(20) | جهت بازار |
+| created_at | DateTimeField | زمان ایجاد |
+| updated_at | DateTimeField | زمان ویرایش |
+| is_active | BooleanField | وضعیت فعال |
+
+### مقادیر Direction
+
+- BULLISH
+- BEARISH
+- RANGE
+- UNKNOWN
+
+### محدودیت
+
+ترکیب زیر یکتا است:
+
+`observation + timeframe`
+
+### روابط
+
+- Observation: ForeignKey
+- ObservationFeature: یک به چند
+- ObservationMarketLevel: یک به چند
+- ObservationTimeframeImage: یک به چند
+- ObservationTimeframeNote: یک به چند
+- MarketReview: یک به چند، اختیاری
+
+### سیاست حذف
+
+حذف ObservationTimeframe باعث حذف شواهد، ساختارهای بازار، تصاویر و یادداشت‌های اختصاصی آن می‌شود.
+
+حذف تایم‌فریم نباید MarketReview را حذف کند. رابطه MarketReview با ObservationTimeframe از نوع SET_NULL است.
+
+# 7. FeatureCategory
+
+فایل: `models/feature.py`
+
+دسته‌بندی ویژگی‌ها و شواهد تکنیکال.
+
+### فیلدها
+
+| فیلد | نوع | توضیحات |
+|---|---|---|
+| name | CharField | نام دسته |
+| slug | SlugField | شناسه متنی |
+| description | TextField | توضیحات |
+| ordering | PositiveSmallIntegerField | ترتیب نمایش |
+| created_at | DateTimeField | زمان ایجاد |
+| updated_at | DateTimeField | زمان ویرایش |
+| is_active | BooleanField | وضعیت فعال |
+
+### دسته‌های اولیه
+
+- Indicator
+- Candlestick
+- Chart Pattern
+- ICT
+- Liquidity
+- Market Structure
+- Context
+
+### روابط
+
+FeatureDefinition با ForeignKey به FeatureCategory متصل است.
+
+### سیاست حذف
+
+رابطه FeatureDefinition با FeatureCategory از نوع PROTECT است.
+
+در صورت استفاده از دسته، حذف آن مجاز نیست و باید غیرفعال شود.
+
+# 8. FeatureDefinition
+
+فایل: `models/feature.py`
+
+تعریف ویژگی‌ها و شواهد قابل ثبت در بازار.
+
+نمونه‌ها:
+
+- RSI
+- BOS
+- Hammer
+- Three Peaks
+- Fibonacci 0.786
+- MACD
+
+### فیلدها
+
+| فیلد | نوع | توضیحات |
+|---|---|---|
+| category | ForeignKey | دسته‌بندی |
+| name | CharField | نام ویژگی |
+| slug | SlugField | شناسه متنی |
+| value_type | CharField(20) | نوع مقدار |
+| options | JSONField | گزینه‌ها برای نوع CHOICE |
+| tags | ManyToMany | برچسب‌ها با مدل واسط |
+| is_filterable | BooleanField | امکان استفاده در جست‌وجو |
+| created_at | DateTimeField | زمان ایجاد |
+| updated_at | DateTimeField | زمان ویرایش |
+| is_active | BooleanField | وضعیت فعال |
+
+### مقادیر FeatureValueType
+
+- NUMBER
+- BOOLEAN
+- CHOICE
+- TEXT
+
+### روابط
+
+- FeatureCategory: ForeignKey با PROTECT
+- Tag: ManyToMany با مدل واسط FeatureDefinitionTag
+- ObservationFeature: یک به چند
+- FeatureDefinitionNote: یک به چند
+
+### سیاست حذف
+
+اگر FeatureDefinition در ObservationFeature استفاده شده باشد، حذف آن مجاز نیست و باید غیرفعال شود.
+
+توضیحات اختصاصی از طریق FeatureDefinitionNote ثبت می‌شوند.
+
+# 9. ObservationFeature
+
+فایل: `models/feature.py`
+
+ثبت یک شاهد یا ویژگی در یک تایم‌فریم مشخص.
+
+### فیلدها
+
+| فیلد | نوع | توضیحات |
+|---|---|---|
+| observation_timeframe | ForeignKey | تایم‌فریم مشاهده |
+| feature | ForeignKey | تعریف ویژگی |
+| value_number | DecimalField | مقدار عددی |
+| value_boolean | BooleanField | مقدار صحیح یا غلط |
+| value_choice | CharField | مقدار انتخابی |
+| value_text | TextField | مقدار متنی |
+| created_at | DateTimeField | زمان ایجاد |
+| updated_at | DateTimeField | زمان ویرایش |
+| is_active | BooleanField | وضعیت فعال |
+
+### محدودیت یکتا
+
+ترکیب زیر یکتا است:
+
+`observation_timeframe + feature`
+
+هر ویژگی در هر تایم‌فریم از یک Observation فقط یک رکورد دارد.
+
+### اعتبارسنجی
+
+با توجه به value_type فقط فیلد مقدار متناظر باید مقدار داشته باشد.
+
+| value_type | فیلد مقدار |
+|---|---|
+| NUMBER | value_number |
+| BOOLEAN | value_boolean |
+| CHOICE | value_choice |
+| TEXT | value_text |
+
+مقدار False برای BOOLEAN معتبر است.
+
+اعتبارسنجی اختصاصی در متد clean انجام می‌شود. برای اجرای آن باید full_clean فراخوانی شود؛ save به‌صورت خودکار clean را اجرا نمی‌کند.
+
+### روابط
+
+- ObservationTimeframe: ForeignKey با CASCADE
+- FeatureDefinition: ForeignKey با PROTECT
+- ObservationFeatureImage: یک به چند
+- ObservationFeatureNote: یک به چند
+
+### سیاست ویرایش
+
+- رکورد قابل ویرایش و حذف است.
+- تاریخچه تغییرات نگهداری نمی‌شود.
+- مدل History جداگانه وجود ندارد.
+
+# 10. MarketLevel
+
+فایل: `models/market_level.py`
+
+جدول مرجع برای تعریف مفاهیم و ساختارهای بازار.
+
+این مدل برای تعریف مفهوم است، نه ثبت قیمت یا محدوده قیمتی.
+
+### نمونه‌ها
+
+- Order Block (OB)
+- Fair Value Gap (FVG)
+- Equal Highs (EQH)
+- Equal Lows (EQL)
+- Break of Structure (BOS)
+- Liquidity Sweep
+
+### فیلدها
+
+| فیلد | نوع | توضیحات |
+|---|---|---|
+| name | CharField | نام مفهوم |
+| symbol | CharField | نماد اختصاری |
+| description | TextField | توضیحات |
+| created_at | DateTimeField | زمان ایجاد |
+| updated_at | DateTimeField | زمان ویرایش |
+| is_active | BooleanField | وضعیت فعال |
+
+### روابط
+
+ObservationMarketLevel با ForeignKey به MarketLevel متصل است.
+
+### سیاست حذف
+
+رابطه ObservationMarketLevel با MarketLevel از نوع PROTECT است.
+
+در صورت استفاده از یک MarketLevel، حذف آن مجاز نیست و باید غیرفعال شود.
+
+# 11. ObservationMarketLevel
+
+فایل: `models/market_level.py`
+
+ثبت استفاده از یک ساختار بازار در یک تایم‌فریم مشخص.
+
+### فیلدها
+
+| فیلد | نوع | توضیحات |
+|---|---|---|
+| observation_timeframe | ForeignKey | تایم‌فریم |
+| market_level | ForeignKey | مفهوم بازار |
+| created_at | DateTimeField | زمان ایجاد |
+| updated_at | DateTimeField | زمان ویرایش |
+| is_active | BooleanField | وضعیت فعال |
+
+توضیحات اختصاصی از طریق ObservationMarketLevelNote ثبت می‌شوند.
+
+### روابط
+
+- ObservationTimeframe: ForeignKey با CASCADE
+- MarketLevel: ForeignKey با PROTECT
+- ObservationMarketLevelImage: یک به چند
+- ObservationMarketLevelNote: یک به چند
+
+### سیاست حذف
+
+حذف ObservationTimeframe باعث حذف ObservationMarketLevel می‌شود.
+
+حذف ObservationMarketLevel باعث حذف تصاویر و یادداشت‌های اختصاصی آن می‌شود.
+
+# 12. Scenario
+
+فایل: `models/scenario.py`
+
+ثبت سناریوی احتمالی بازار برای یک Observation.
+
+سناریو الزاماً به معنی انجام معامله نیست.
+
+### فیلدها
+
+| فیلد | نوع | توضیحات |
+|---|---|---|
+| observation | ForeignKey | مشاهده بازار |
+| direction | CharField(20) | جهت سناریو |
+| price | DecimalField(20, 8) | قیمت موردنظر |
+| stop_loss | DecimalField(20, 8) | حد ضرر |
+| take_profit | DecimalField(20, 8) | حد سود |
+| risk_reward | DecimalField(10, 2) | نسبت ریسک به ریوارد |
+| result | BooleanField | نتیجه، اختیاری |
+| real | BooleanField | معامله واقعی |
+| start_time | DateTimeField | زمان شروع |
+| created_at | DateTimeField | زمان ایجاد |
+| updated_at | DateTimeField | زمان ویرایش |
+| is_active | BooleanField | وضعیت فعال |
+
+### مقادیر Direction
+
+- BULLISH
+- BEARISH
+- RANGE
+- UNKNOWN
+
+### منطق فیلدها
+
+- price قیمت موردنظر برای تحقق سناریو است؛ نه لزوماً قیمت ورود.
+- risk_reward به‌صورت دستی وارد می‌شود.
+- real مشخص می‌کند آیا معامله واقعی انجام شده است یا خیر.
+- result نتیجه سناریو را مشخص می‌کند.
+
+### مقادیر Result
+
+- True: موفق
+- False: ناموفق
+- None: نامشخص
+
+### روابط
+
+- Observation: ForeignKey با CASCADE
+- ScenarioNote: یک به چند
+- ScenarioImage: یک به چند
+
+حذف Observation باعث حذف Scenario و اطلاعات اختصاصی آن می‌شود.
+
+# 13. MarketReview
+
+فایل: `models/market_review.py`
+
+ثبت اتفاق واقعی بازار پس از ایجاد Observation.
+
+MarketReview مستقل از انجام معامله است.
+
+### فیلدها
+
+| فیلد | نوع | توضیحات |
+|---|---|---|
+| observation | ForeignKey | موقعیت بازار |
+| observation_timeframe | ForeignKey | تایم‌فریم، اختیاری |
+| reviewed_at | DateTimeField | زمان بررسی |
+| start_price | DecimalField | قیمت شروع |
+| end_price | DecimalField | قیمت پایان |
+| highest_price | DecimalField | بالاترین قیمت |
+| lowest_price | DecimalField | پایین‌ترین قیمت |
+| actual_direction | CharField(20) | جهت واقعی بازار |
+| created_at | DateTimeField | زمان ایجاد |
+| updated_at | DateTimeField | زمان ویرایش |
+| is_active | BooleanField | وضعیت فعال |
+
+### مقادیر ActualDirection
+
+- BULLISH
+- BEARISH
+- RANGE
+- UNKNOWN
+
+### روابط
+
+- Observation: ForeignKey با CASCADE
+- ObservationTimeframe: ForeignKey اختیاری با SET_NULL
+- MarketReviewNote: یک به چند
+- MarketReviewImage: یک به چند
+
+### اعتبارسنجی
+
+اگر observation_timeframe مقدار داشته باشد، باید متعلق به همان observation باشد.
+
+اگر observation_timeframe خالی باشد، MarketReview نتیجه کلی Observation را نشان می‌دهد.
+
+### سیاست حذف
+
+- حذف Observation باعث حذف MarketReview می‌شود.
+- حذف ObservationTimeframe باعث حذف MarketReview نمی‌شود.
+- با حذف ObservationTimeframe، مقدار FK در MarketReview برابر NULL می‌شود.
+
+# 14. Image
+
+فایل پایه: `models/common.py`
+
+مدل Image به‌صورت Abstract تعریف شده است.
+
+### مدل‌های فرزند
+
+| مدل | مالک |
+|---|---|
+| ObservationImage | Observation |
+| ObservationTimeframeImage | ObservationTimeframe |
+| ObservationFeatureImage | ObservationFeature |
+| ObservationMarketLevelImage | ObservationMarketLevel |
+| ScenarioImage | Scenario |
+| MarketReviewImage | MarketReview |
+
+### ساختار
+
+هر مدل فرزند:
+
+- جدول مستقل دارد.
+- یک ForeignKey به مالک خود دارد.
+- هر تصویر متعلق به دقیقاً یک بخش است.
+- هر مالک می‌تواند چند تصویر داشته باشد.
+
+### سیاست حذف
+
+حذف مالک باعث حذف تصاویر اختصاصی آن می‌شود (CASCADE).
+
+حذف تصویر باعث حذف مالک نمی‌شود.
+
+# 15. Note
+
+فایل پایه: `models/common.py`
+
+مدل Note به‌صورت Abstract تعریف شده است.
+
+### مدل‌های فرزند
+
+| مدل | مالک |
+|---|---|
+| ObservationNote | Observation |
+| ObservationTimeframeNote | ObservationTimeframe |
+| ObservationFeatureNote | ObservationFeature |
+| ObservationMarketLevelNote | ObservationMarketLevel |
+| ScenarioNote | Scenario |
+| MarketReviewNote | MarketReview |
+| FeatureDefinitionNote | FeatureDefinition |
+
+### ساختار
+
+هر مدل فرزند:
+
+- جدول مستقل دارد.
+- یک ForeignKey به مالک خود دارد.
+- هر مالک می‌تواند چند Note داشته باشد.
+- هر Note فقط متعلق به یک مالک است.
+- Note قابل اتصال مجدد به بخش دیگر نیست.
+
+### سیاست حذف
+
+حذف مالک باعث حذف یادداشت‌های اختصاصی آن می‌شود (CASCADE).
+
+حذف Note باعث حذف مالک نمی‌شود.
+
+# 16. Tag
+
+فایل: `models/tag.py`
+
+مدل عمومی برای دسته‌بندی و جست‌وجو.
+
+Tag متعلق به مدل خاصی نیست و می‌تواند در بخش‌های مختلف سیستم استفاده شود.
+
+### فیلدها
+
+| فیلد | نوع | توضیحات |
+|---|---|---|
+| name | CharField(100) | نام برچسب |
+| slug | SlugField(100) | شناسه متنی |
+| description | TextField | توضیحات |
+| color | CharField(20) | رنگ برچسب |
+| created_at | DateTimeField | زمان ایجاد |
+| updated_at | DateTimeField | زمان ویرایش |
+| is_active | BooleanField | وضعیت فعال |
+
+### روابط
+
+- Observation: ManyToMany از طریق ObservationTag
+- FeatureDefinition: ManyToMany از طریق FeatureDefinitionTag
+
+### مدل‌های واسط
+
+**ObservationTag**
+
+- observation: ForeignKey به Observation
+- tag: ForeignKey به Tag با PROTECT
+
+**FeatureDefinitionTag**
+
+- feature_definition: ForeignKey به FeatureDefinition
+- tag: ForeignKey به Tag با PROTECT
+
+### سیاست حذف
+
+- اگر Tag در Observation یا FeatureDefinition استفاده شده باشد، حذف آن مجاز نیست.
+- حذف ارتباط یک Tag با یک رکورد، خود Tag را حذف نمی‌کند.
+- Tag عمومی و مستقل باقی می‌ماند.
+
+# 17. ثابت‌ها و Choiceها
+
+فایل: `market/constants.py`
+
+تمام مقادیر ثابت و Choiceها در این فایل مدیریت می‌شوند.
+
+| کلاس | کاربرد |
+|---|---|
+| AssetClass | دسته دارایی |
+| MarketSession | سشن بازار |
+| MarketCondition | وضعیت بازار |
+| Direction | جهت بازار |
+| FeatureValueType | نوع مقدار ویژگی |
+
+مقادیر Direction:
+
+- BULLISH
+- BEARISH
+- RANGE
+- UNKNOWN
+
+# 18. روابط کلی مدل‌ها
+
+```text
+Instrument
+    └── Observation
+          ├── ObservationTag ── Tag
+          ├── ObservationImage
+          ├── ObservationNote
+          │
+          ├── ObservationTimeframe
+          │     ├── ObservationTimeframeImage
+          │     ├── ObservationTimeframeNote
+          │     ├── ObservationFeature
+          │     │      ├── FeatureDefinition
+          │     │      ├── ObservationFeatureImage
+          │     │      └── ObservationFeatureNote
+          │     │
+          │     └── ObservationMarketLevel
+          │            ├── MarketLevel
+          │            ├── ObservationMarketLevelImage
+          │            └── ObservationMarketLevelNote
+          │
+          ├── Scenario
+          │     ├── ScenarioImage
+          │     └── ScenarioNote
+          │
+          └── MarketReview
+                ├── MarketReviewImage
+                └── MarketReviewNote
+
+
+FeatureCategory
+    └── FeatureDefinition
+          ├── FeatureDefinitionTag ── Tag
+          └── FeatureDefinitionNote
+```
+
+# 19. سیاست کلی حذف مدل‌ها
+
+| مدل | سیاست حذف |
+|---|---|
+| Instrument | PROTECT در صورت استفاده |
+| FeatureCategory | PROTECT در صورت استفاده |
+| FeatureDefinition | PROTECT در صورت استفاده |
+| MarketLevel | PROTECT در صورت استفاده |
+| Tag | PROTECT در صورت استفاده |
+| Observation | حذف اطلاعات اختصاصی با CASCADE |
+| ObservationTimeframe | حذف اطلاعات اختصاصی با CASCADE |
+| ObservationFeature | قابل حذف مستقل |
+| ObservationMarketLevel | حذف تصاویر و Noteهای اختصاصی |
+| Scenario | حذف با Observation |
+| MarketReview | حذف با Observation |
+| MarketReview.observation_timeframe | SET_NULL |
+| Image | حذف مستقل تصویر |
+| Note | حذف مستقل یادداشت |
+
+# 20. منطق جست‌وجو و تحلیل آینده
+
+سیستم باید دو نوع جست‌وجو داشته باشد.
+
+## جست‌وجو بر اساس یک شاهد
+
+مثال:
+
+انتخاب BOS و نمایش تمام Observationهایی که این ویژگی را دارند، همراه با سایر شواهد و نتایج آن‌ها.
+
+## جست‌وجو بر اساس ترکیب شواهد
+
+مثال:
+
+- RSI > 70 در H1
+- Three Peaks در H4
+- Hammer در M15
+
+سیستم باید Observationهایی را پیدا کند که هر سه شرط را در همان Observation داشته باشند.
+
+تایم‌فریم هر ویژگی می‌تواند مستقل باشد و جست‌وجو نباید الزاماً محدود به یک تایم‌فریم باشد.
+
+## تحلیل آماری آینده
+
+- نتایج تاریخی BOS
+- نتایج RSI بالاتر از 70
+- نتایج ترکیب RSI + Three Peaks + Hammer
+- بررسی نتایج یک ویژگی در تایم‌فریم‌های مختلف
+- بررسی ارتباط شواهد با جهت واقعی بازار
+
+# 21. مدل‌های کنار گذاشته‌شده
+
+در طراحی فعلی مدل‌های زیر وجود ندارند:
+
+- TradePlan
+- ScenarioPoint
+- MarketReviewPoint
+- TradeEvaluation
+- ObservationFeatureHistory
+- MarketEvent
+
+# 22. معماری توسعه
+
+معماری مورد استفاده در بخش Django Template:
+
+```text
+Models
+   ↓
+Selectors
+   ↓
+Validators
+   ↓
+Services
+   ↓
+Forms
+   ↓
+Views (Template)
+```
+
+مسئولیت‌ها:
+
+| لایه | مسئولیت |
+|---|---|
+| Models | تعریف ساختار داده و روابط |
+| Selectors | خواندن اطلاعات دیتابیس |
+| Validators | اعتبارسنجی اختصاصی |
+| Services | منطق کسب‌وکار |
+| Forms | دریافت و اعتبارسنجی ورودی‌های فرم |
+| Views | هماهنگی درخواست و پاسخ |
+| Templates | نمایش اطلاعات |
+
+اصول توسعه:
+
+- استفاده از Django Template؛ بدون React و DRF برای رابط فعلی.
+- استفاده از Class-Based Views در عملیات CRUD.
+- استفاده از django-filter برای فیلتر و جست‌وجو.
+- استفاده از Pagination داخلی Django.
+- تست‌ها با django.test.TestCase.
+- عدم استفاده از factory_boy.
+- رعایت PEP8.
+- استفاده از verbose_name و توضیحات فارسی.
+- پرهیز از پیچیده‌سازی غیرضروری.
+- حفظ ساختار فعلی مدل‌ها و تصمیم‌های تأییدشده.
+
+---
+
+**پایان مستند ساختار مدل‌های پروژه Trading Research**
