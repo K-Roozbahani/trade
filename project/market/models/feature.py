@@ -1,3 +1,4 @@
+
 from django.core.exceptions import ValidationError
 from django.db import models
 
@@ -169,41 +170,32 @@ class ObservationFeature(BaseModel):
         if not self.feature_id:
             return
 
-        values = {
-            FeatureValueType.NUMBER: self.value_number is not None,
-            FeatureValueType.BOOLEAN: self.value_boolean is not None,
-            FeatureValueType.CHOICE: bool(self.value_choice),
-            FeatureValueType.TEXT: bool(self.value_text),
-        }
-
-        selected_type = self.feature.value_type
-
-        if selected_type not in values:
-            raise ValidationError({
-                "feature": "نوع مقدار ویژگی معتبر نیست."
-            })
-
-        for value_type, has_value in values.items():
-            if value_type == selected_type:
-                if not has_value:
-                    raise ValidationError({
-                        self._value_field(value_type):
-                            "ثبت مقدار برای این نوع ویژگی الزامی است."
-                    })
-            elif has_value:
-                raise ValidationError({
-                    self._value_field(value_type):
-                        "این فیلد با نوع مقدار ویژگی مطابقت ندارد."
-                })
-
-    @staticmethod
-    def _value_field(value_type):
-        return {
+        value_fields = {
             FeatureValueType.NUMBER: "value_number",
             FeatureValueType.BOOLEAN: "value_boolean",
             FeatureValueType.CHOICE: "value_choice",
             FeatureValueType.TEXT: "value_text",
-        }[value_type]
+        }
+
+        selected_field = value_fields.get(self.feature.value_type)
+
+        if selected_field is None:
+            raise ValidationError({
+                "feature": "نوع مقدار ویژگی معتبر نیست."
+            })
+
+        for field_name in value_fields.values():
+            value = getattr(self, field_name)
+
+            if field_name == selected_field:
+                if value is None or value == "":
+                    raise ValidationError({
+                        field_name: "ثبت مقدار الزامی است."
+                    })
+            elif value is not None and value != "":
+                raise ValidationError({
+                    field_name: "این فیلد با نوع مقدار ویژگی مطابقت ندارد."
+                })
 
 
 class ObservationFeatureImage(BaseImage):

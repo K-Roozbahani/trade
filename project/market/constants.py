@@ -32,3 +32,10 @@ class Direction(models.TextChoices):
     BEARISH = "BEARISH", "نزولی"
     RANGE = "RANGE", "رنج"
     UNKNOWN = "UNKNOWN", "نامشخص"
+
+
+class FeatureValueType(models.TextChoices):
+    NUMBER = "NUMBER", "عدد"
+    BOOLEAN = "BOOLEAN", "درست یا غلط"
+    CHOICE = "CHOICE", "انتخابی"
+    TEXT = "TEXT", "متنی"
