@@ -10,38 +10,38 @@ class Observation(BaseModel):
         "market.Instrument",
         on_delete=models.PROTECT,
         related_name="observations",
-        verbose_name="نماد معاملاتی",
+        verbose_name="Instrument",
     )
     observed_at = models.DateTimeField(
-        verbose_name="زمان مشاهده",
+        verbose_name="Observed At",
     )
     current_price = models.DecimalField(
         max_digits=20,
         decimal_places=8,
-        verbose_name="قیمت فعلی",
+        verbose_name="Current Price",
     )
     market_session = models.CharField(
         max_length=20,
         choices=MarketSession.choices,
         blank=True,
         null=True,
-        verbose_name="سشن بازار",
+        verbose_name="Market Session",
     )
     market_condition = models.CharField(
         max_length=20,
         choices=MarketCondition.choices,
-        verbose_name="وضعیت بازار",
+        verbose_name="Market Condition",
     )
     tags = models.ManyToManyField(
         "market.Tag",
         through="market.ObservationTag",
         related_name="observations",
-        verbose_name="برچسب‌ها",
+        verbose_name="Tags",
     )
 
     class Meta:
-        verbose_name = "مشاهده بازار"
-        verbose_name_plural = "مشاهدات بازار"
+        verbose_name = "Observation"
+        verbose_name_plural = "Observations"
         ordering = ["-observed_at"]
 
     def __str__(self):
@@ -53,15 +53,15 @@ class ObservationImage(BaseImage):
         Observation,
         on_delete=models.CASCADE,
         related_name="images",
-        verbose_name="مشاهده بازار",
+        verbose_name="Observation",
     )
 
     class Meta:
-        verbose_name = "تصویر مشاهده"
-        verbose_name_plural = "تصاویر مشاهده"
+        verbose_name = "Observation Image"
+        verbose_name_plural = "Observation Images"
 
     def __str__(self):
-        return f"تصویر {self.observation}"
+        return f"Image - {self.observation}"
 
 
 class ObservationNote(BaseNote):
@@ -69,12 +69,12 @@ class ObservationNote(BaseNote):
         Observation,
         on_delete=models.CASCADE,
         related_name="notes",
-        verbose_name="مشاهده بازار",
+        verbose_name="Observation",
     )
 
     class Meta:
-        verbose_name = "یادداشت مشاهده"
-        verbose_name_plural = "یادداشت‌های مشاهده"
+        verbose_name = "Observation Note"
+        verbose_name_plural = "Observation Notes"
 
     def __str__(self):
         return self.title
@@ -85,18 +85,18 @@ class ObservationTag(models.Model):
         Observation,
         on_delete=models.CASCADE,
         related_name="observation_tags",
-        verbose_name="مشاهده بازار",
+        verbose_name="Observation",
     )
     tag = models.ForeignKey(
         "market.Tag",
         on_delete=models.PROTECT,
         related_name="observation_tags",
-        verbose_name="برچسب",
+        verbose_name="Tag",
     )
 
     class Meta:
-        verbose_name = "برچسب مشاهده"
-        verbose_name_plural = "برچسب‌های مشاهده"
+        verbose_name = "Observation Tag"
+        verbose_name_plural = "Observation Tags"
 
     def __str__(self):
         return f"{self.observation} - {self.tag}"

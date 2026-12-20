@@ -9,35 +9,35 @@ class Instrument(BaseModel):
     symbol = models.CharField(
         max_length=50,
         unique=True,
-        verbose_name="نماد معاملاتی",
+        verbose_name="Symbol",
     )
     name = models.CharField(
         max_length=255,
-        verbose_name="نام نماد",
+        verbose_name="Name",
     )
     asset_class = models.CharField(
         max_length=20,
         choices=AssetClass.choices,
-        verbose_name="دسته دارایی",
+        verbose_name="Asset Class",
     )
     market = models.CharField(
         max_length=100,
-        verbose_name="بازار",
+        verbose_name="Market",
     )
     base_currency = models.CharField(
         max_length=20,
         blank=True,
-        verbose_name="ارز پایه",
+        verbose_name="Base Currency",
     )
     quote_currency = models.CharField(
         max_length=20,
         blank=True,
-        verbose_name="ارز مظنه",
+        verbose_name="Quote Currency",
     )
 
     class Meta:
-        verbose_name = "نماد معاملاتی"
-        verbose_name_plural = "نمادهای معاملاتی"
+        verbose_name = "Instrument"
+        verbose_name_plural = "Instruments"
         ordering = ["symbol"]
 
     def __str__(self):

@@ -10,21 +10,21 @@ class ObservationTimeframe(BaseModel):
         "market.Observation",
         on_delete=models.CASCADE,
         related_name="timeframes",
-        verbose_name="مشاهده بازار",
+        verbose_name="Observation",
     )
     timeframe = models.CharField(
         max_length=20,
-        verbose_name="تایم‌فریم",
+        verbose_name="Timeframe",
     )
     direction = models.CharField(
         max_length=20,
         choices=Direction.choices,
-        verbose_name="جهت بازار",
+        verbose_name="Direction",
     )
 
     class Meta:
-        verbose_name = "تایم‌فریم مشاهده"
-        verbose_name_plural = "تایم‌فریم‌های مشاهده"
+        verbose_name = "Observation Timeframe"
+        verbose_name_plural = "Observation Timeframes"
         ordering = ["timeframe"]
         constraints = [
             models.UniqueConstraint(
@@ -42,15 +42,15 @@ class ObservationTimeframeImage(BaseImage):
         ObservationTimeframe,
         on_delete=models.CASCADE,
         related_name="images",
-        verbose_name="تایم‌فریم مشاهده",
+        verbose_name="Observation Timeframe",
     )
 
     class Meta:
-        verbose_name = "تصویر تایم‌فریم"
-        verbose_name_plural = "تصاویر تایم‌فریم"
+        verbose_name = "Observation Timeframe Image"
+        verbose_name_plural = "Observation Timeframe Images"
 
     def __str__(self):
-        return f"تصویر {self.observation_timeframe}"
+        return f"Image - {self.observation_timeframe}"
 
 
 class ObservationTimeframeNote(BaseNote):
@@ -58,12 +58,12 @@ class ObservationTimeframeNote(BaseNote):
         ObservationTimeframe,
         on_delete=models.CASCADE,
         related_name="notes",
-        verbose_name="تایم‌فریم مشاهده",
+        verbose_name="Observation Timeframe",
     )
 
     class Meta:
-        verbose_name = "یادداشت تایم‌فریم"
-        verbose_name_plural = "یادداشت‌های تایم‌فریم"
+        verbose_name = "Observation Timeframe Note"
+        verbose_name_plural = "Observation Timeframe Notes"
 
     def __str__(self):
         return self.title

@@ -1,30 +1,30 @@
 from django.db import models
 
-from .common import BaseModel
+from .common import BaseSlugModel
 
 
-class Tag(BaseModel):
+class Tag(BaseSlugModel):
     name = models.CharField(
         max_length=100,
-        verbose_name="نام برچسب",
+        verbose_name="Name",
     )
     slug = models.SlugField(
         max_length=100,
-        verbose_name="شناسه متنی",
+        verbose_name="Slug",
     )
     description = models.TextField(
         blank=True,
-        verbose_name="توضیحات",
+        verbose_name="Description",
     )
     color = models.CharField(
         max_length=20,
         blank=True,
-        verbose_name="رنگ برچسب",
+        verbose_name="Color",
     )
 
     class Meta:
-        verbose_name = "برچسب"
-        verbose_name_plural = "برچسب‌ها"
+        verbose_name = "Tag"
+        verbose_name_plural = "Tags"
         ordering = ["name"]
 
     def __str__(self):

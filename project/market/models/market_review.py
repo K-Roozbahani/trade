@@ -1,3 +1,4 @@
+
 from django.core.exceptions import ValidationError
 from django.db import models
 
@@ -10,7 +11,7 @@ class MarketReview(BaseModel):
         "market.Observation",
         on_delete=models.CASCADE,
         related_name="reviews",
-        verbose_name="مشاهده بازار",
+        verbose_name="Observation",
     )
     observation_timeframe = models.ForeignKey(
         "market.ObservationTimeframe",
@@ -18,40 +19,40 @@ class MarketReview(BaseModel):
         related_name="market_reviews",
         null=True,
         blank=True,
-        verbose_name="تایم‌فریم مشاهده",
+        verbose_name="Observation Timeframe",
     )
     reviewed_at = models.DateTimeField(
-        verbose_name="زمان بررسی",
+        verbose_name="Reviewed At",
     )
     start_price = models.DecimalField(
         max_digits=20,
         decimal_places=8,
-        verbose_name="قیمت شروع",
+        verbose_name="Start Price",
     )
     end_price = models.DecimalField(
         max_digits=20,
         decimal_places=8,
-        verbose_name="قیمت پایان",
+        verbose_name="End Price",
     )
     highest_price = models.DecimalField(
         max_digits=20,
         decimal_places=8,
-        verbose_name="بالاترین قیمت",
+        verbose_name="Highest Price",
     )
     lowest_price = models.DecimalField(
         max_digits=20,
         decimal_places=8,
-        verbose_name="پایین‌ترین قیمت",
+        verbose_name="Lowest Price",
     )
     actual_direction = models.CharField(
         max_length=20,
         choices=Direction.choices,
-        verbose_name="جهت واقعی بازار",
+        verbose_name="Actual Direction",
     )
 
     class Meta:
-        verbose_name = "بررسی واقعی بازار"
-        verbose_name_plural = "بررسی‌های واقعی بازار"
+        verbose_name = "Market Review"
+        verbose_name_plural = "Market Reviews"
         ordering = ["-reviewed_at"]
 
     def __str__(self):
@@ -67,7 +68,7 @@ class MarketReview(BaseModel):
         ):
             raise ValidationError({
                 "observation_timeframe": (
-                    "تایم‌فریم انتخاب‌شده متعلق به این مشاهده بازار نیست."
+                    "The selected timeframe does not belong to this observation."
                 )
             })
 
@@ -77,15 +78,15 @@ class MarketReviewImage(BaseImage):
         MarketReview,
         on_delete=models.CASCADE,
         related_name="images",
-        verbose_name="بررسی بازار",
+        verbose_name="Market Review",
     )
 
     class Meta:
-        verbose_name = "تصویر بررسی بازار"
-        verbose_name_plural = "تصاویر بررسی بازار"
+        verbose_name = "Market Review Image"
+        verbose_name_plural = "Market Review Images"
 
     def __str__(self):
-        return f"تصویر {self.market_review}"
+        return f"Image - {self.market_review}"
 
 
 class MarketReviewNote(BaseNote):
@@ -93,12 +94,12 @@ class MarketReviewNote(BaseNote):
         MarketReview,
         on_delete=models.CASCADE,
         related_name="notes",
-        verbose_name="بررسی بازار",
+        verbose_name="Market Review",
     )
 
     class Meta:
-        verbose_name = "یادداشت بررسی بازار"
-        verbose_name_plural = "یادداشت‌های بررسی بازار"
+        verbose_name = "Market Review Note"
+        verbose_name_plural = "Market Review Notes"
 
     def __str__(self):
         return self.title

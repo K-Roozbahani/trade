@@ -1,3 +1,4 @@
+
 from django.db import models
 
 from market.constants import Direction
@@ -9,49 +10,49 @@ class Scenario(BaseModel):
         "market.Observation",
         on_delete=models.CASCADE,
         related_name="scenarios",
-        verbose_name="مشاهده بازار",
+        verbose_name="Observation",
     )
     direction = models.CharField(
         max_length=20,
         choices=Direction.choices,
-        verbose_name="جهت سناریو",
+        verbose_name="Direction",
     )
     price = models.DecimalField(
         max_digits=20,
         decimal_places=8,
-        verbose_name="قیمت موردنظر",
+        verbose_name="Entry Price",
     )
     stop_loss = models.DecimalField(
         max_digits=20,
         decimal_places=8,
-        verbose_name="حد ضرر",
+        verbose_name="Stop Loss",
     )
     take_profit = models.DecimalField(
         max_digits=20,
         decimal_places=8,
-        verbose_name="حد سود",
+        verbose_name="Take Profit",
     )
     risk_reward = models.DecimalField(
         max_digits=10,
         decimal_places=2,
-        verbose_name="نسبت ریسک به ریوارد",
+        verbose_name="Risk/Reward Ratio",
     )
     result = models.BooleanField(
         null=True,
         blank=True,
-        verbose_name="نتیجه سناریو",
+        verbose_name="Result",
     )
     real = models.BooleanField(
         default=False,
-        verbose_name="معامله واقعی",
+        verbose_name="Real Trade",
     )
     start_time = models.DateTimeField(
-        verbose_name="زمان شروع سناریو",
+        verbose_name="Start Time",
     )
 
     class Meta:
-        verbose_name = "سناریو"
-        verbose_name_plural = "سناریوها"
+        verbose_name = "Scenario"
+        verbose_name_plural = "Scenarios"
         ordering = ["-start_time"]
 
     def __str__(self):
@@ -63,15 +64,15 @@ class ScenarioImage(BaseImage):
         Scenario,
         on_delete=models.CASCADE,
         related_name="images",
-        verbose_name="سناریو",
+        verbose_name="Scenario",
     )
 
     class Meta:
-        verbose_name = "تصویر سناریو"
-        verbose_name_plural = "تصاویر سناریو"
+        verbose_name = "Scenario Image"
+        verbose_name_plural = "Scenario Images"
 
     def __str__(self):
-        return f"تصویر {self.scenario}"
+        return f"Image - {self.scenario}"
 
 
 class ScenarioNote(BaseNote):
@@ -79,12 +80,12 @@ class ScenarioNote(BaseNote):
         Scenario,
         on_delete=models.CASCADE,
         related_name="notes",
-        verbose_name="سناریو",
+        verbose_name="Scenario",
     )
 
     class Meta:
-        verbose_name = "یادداشت سناریو"
-        verbose_name_plural = "یادداشت‌های سناریو"
+        verbose_name = "Scenario Note"
+        verbose_name_plural = "Scenario Notes"
 
     def __str__(self):
         return self.title

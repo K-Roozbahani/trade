@@ -3,75 +3,59 @@ from django.core.exceptions import ValidationError
 from django.db import models
 
 from market.constants import FeatureValueType
-from .common import BaseImage, BaseModel, BaseNote
+from .common import BaseImage, BaseModel, BaseNote, BaseSlugModel
 
 
-class FeatureCategory(BaseModel):
-    name = models.CharField(
-        max_length=100,
-        verbose_name="نام دسته",
-    )
-    slug = models.SlugField(
-        max_length=120,
-        verbose_name="شناسه متنی",
-    )
+class FeatureCategory(BaseSlugModel):
     description = models.TextField(
         blank=True,
-        verbose_name="توضیحات",
+        verbose_name="Description",
     )
     ordering = models.PositiveSmallIntegerField(
         default=0,
-        verbose_name="ترتیب نمایش",
+        verbose_name="Ordering",
     )
 
     class Meta:
-        verbose_name = "دسته ویژگی"
-        verbose_name_plural = "دسته‌های ویژگی"
+        verbose_name = "Feature Category"
+        verbose_name_plural = "Feature Categories"
         ordering = ["ordering", "name"]
 
     def __str__(self):
         return self.name
 
 
-class FeatureDefinition(BaseModel):
+class FeatureDefinition(BaseSlugModel):
     category = models.ForeignKey(
         FeatureCategory,
         on_delete=models.PROTECT,
         related_name="definitions",
-        verbose_name="دسته‌بندی",
-    )
-    name = models.CharField(
-        max_length=255,
-        verbose_name="نام ویژگی",
-    )
-    slug = models.SlugField(
-        max_length=255,
-        verbose_name="شناسه متنی",
+        verbose_name="Category",
     )
     value_type = models.CharField(
         max_length=20,
         choices=FeatureValueType.choices,
-        verbose_name="نوع مقدار",
+        verbose_name="Value Type",
     )
     options = models.JSONField(
         default=list,
         blank=True,
-        verbose_name="گزینه‌ها",
+        verbose_name="Options",
     )
     tags = models.ManyToManyField(
         "market.Tag",
         through="market.FeatureDefinitionTag",
         related_name="feature_definitions",
-        verbose_name="برچسب‌ها",
+        verbose_name="Tags",
     )
     is_filterable = models.BooleanField(
         default=True,
-        verbose_name="قابل استفاده در جست‌وجو",
+        verbose_name="Is Filterable",
     )
 
     class Meta:
-        verbose_name = "تعریف ویژگی"
-        verbose_name_plural = "تعریف ویژگی‌ها"
+        verbose_name = "Feature Definition"
+        verbose_name_plural = "Feature Definitions"
         ordering = ["category__ordering", "name"]
 
     def __str__(self):
@@ -83,12 +67,12 @@ class FeatureDefinitionNote(BaseNote):
         FeatureDefinition,
         on_delete=models.CASCADE,
         related_name="notes",
-        verbose_name="تعریف ویژگی",
+        verbose_name="Feature Definition",
     )
 
     class Meta:
-        verbose_name = "یادداشت تعریف ویژگی"
-        verbose_name_plural = "یادداشت‌های تعریف ویژگی"
+        verbose_name = "Feature Definition Note"
+        verbose_name_plural = "Feature Definition Notes"
 
     def __str__(self):
         return self.title
@@ -99,18 +83,18 @@ class FeatureDefinitionTag(models.Model):
         FeatureDefinition,
         on_delete=models.CASCADE,
         related_name="feature_definition_tags",
-        verbose_name="تعریف ویژگی",
+        verbose_name="Feature Definition",
     )
     tag = models.ForeignKey(
         "market.Tag",
         on_delete=models.PROTECT,
         related_name="feature_definition_tags",
-        verbose_name="برچسب",
+        verbose_name="Tag",
     )
 
     class Meta:
-        verbose_name = "برچسب تعریف ویژگی"
-        verbose_name_plural = "برچسب‌های تعریف ویژگی"
+        verbose_name = "Feature Definition Tag"
+        verbose_name_plural = "Feature Definition Tags"
 
     def __str__(self):
         return f"{self.feature_definition} - {self.tag}"
@@ -121,39 +105,39 @@ class ObservationFeature(BaseModel):
         "market.ObservationTimeframe",
         on_delete=models.CASCADE,
         related_name="features",
-        verbose_name="تایم‌فریم مشاهده",
+        verbose_name="Observation Timeframe",
     )
     feature = models.ForeignKey(
         FeatureDefinition,
         on_delete=models.PROTECT,
         related_name="observations",
-        verbose_name="ویژگی",
+        verbose_name="Feature",
     )
     value_number = models.DecimalField(
         max_digits=20,
         decimal_places=8,
         null=True,
         blank=True,
-        verbose_name="مقدار عددی",
+        verbose_name="Numeric Value",
     )
     value_boolean = models.BooleanField(
         null=True,
         blank=True,
-        verbose_name="مقدار صحیح یا غلط",
+        verbose_name="Boolean Value",
     )
     value_choice = models.CharField(
         max_length=255,
         blank=True,
-        verbose_name="مقدار انتخابی",
+        verbose_name="Choice Value",
     )
     value_text = models.TextField(
         blank=True,
-        verbose_name="مقدار متنی",
+        verbose_name="Text Value",
     )
 
     class Meta:
-        verbose_name = "ویژگی مشاهده"
-        verbose_name_plural = "ویژگی‌های مشاهده"
+        verbose_name = "Observation Feature"
+        verbose_name_plural = "Observation Features"
         constraints = [
             models.UniqueConstraint(
                 fields=["observation_timeframe", "feature"],
@@ -181,7 +165,7 @@ class ObservationFeature(BaseModel):
 
         if selected_field is None:
             raise ValidationError({
-                "feature": "نوع مقدار ویژگی معتبر نیست."
+                "feature": "Invalid feature value type."
             })
 
         for field_name in value_fields.values():
@@ -190,11 +174,11 @@ class ObservationFeature(BaseModel):
             if field_name == selected_field:
                 if value is None or value == "":
                     raise ValidationError({
-                        field_name: "ثبت مقدار الزامی است."
+                        field_name: "This field is required."
                     })
             elif value is not None and value != "":
                 raise ValidationError({
-                    field_name: "این فیلد با نوع مقدار ویژگی مطابقت ندارد."
+                    field_name: "This field does not match the feature value type."
                 })
 
 
@@ -203,15 +187,15 @@ class ObservationFeatureImage(BaseImage):
         ObservationFeature,
         on_delete=models.CASCADE,
         related_name="images",
-        verbose_name="ویژگی مشاهده",
+        verbose_name="Observation Feature",
     )
 
     class Meta:
-        verbose_name = "تصویر ویژگی مشاهده"
-        verbose_name_plural = "تصاویر ویژگی مشاهده"
+        verbose_name = "Observation Feature Image"
+        verbose_name_plural = "Observation Feature Images"
 
     def __str__(self):
-        return f"تصویر {self.observation_feature}"
+        return f"Image - {self.observation_feature}"
 
 
 class ObservationFeatureNote(BaseNote):
@@ -219,12 +203,12 @@ class ObservationFeatureNote(BaseNote):
         ObservationFeature,
         on_delete=models.CASCADE,
         related_name="notes",
-        verbose_name="ویژگی مشاهده",
+        verbose_name="Observation Feature",
     )
 
     class Meta:
-        verbose_name = "یادداشت ویژگی مشاهده"
-        verbose_name_plural = "یادداشت‌های ویژگی مشاهده"
+        verbose_name = "Observation Feature Note"
+        verbose_name_plural = "Observation Feature Notes"
 
     def __str__(self):
         return self.title
