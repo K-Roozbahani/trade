@@ -9,6 +9,7 @@ from market.views.observation import (
     ObservationUpdateView,
 )
 from market.views.observation_timeframe import ObservationTimeframeCreateView
+from market.views.observation_feature import ObservationFeatureCreateView
 
 
 app_name = "market"
