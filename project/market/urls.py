@@ -8,6 +8,8 @@ from market.views.observation import (
     ObservationListView,
     ObservationUpdateView,
 )
+from market.views.observation_timeframe import ObservationTimeframeCreateView
+
 
 app_name = "market"
 
@@ -36,5 +38,10 @@ urlpatterns = [
         "observations/<int:pk>/delete/",
         ObservationDeleteView.as_view(),
         name="observation-delete",
+    ),
+    path(
+        "observations/<int:observation_id>/timeframes/create/",
+        ObservationTimeframeCreateView.as_view(),
+        name="observation-timeframe-create",
     ),
 ]
