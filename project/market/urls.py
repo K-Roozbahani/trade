@@ -21,6 +21,9 @@ from market.views.observation_timeframe_image import (
 from market.views.observation_timeframe_note import (
     ObservationTimeframeNoteCreateView,
 )
+from market.views.observation_feature_image import (
+    ObservationFeatureImageCreateView,
+)
 
 
 app_name = "market"
@@ -95,5 +98,9 @@ urlpatterns = [
         "observations/<int:observation_id>/timeframes/<int:timeframe_id>/notes/create/",
         ObservationTimeframeNoteCreateView.as_view(),
         name="observation-timeframe-note-create",
+    ),path(
+        "observations/<int:observation_id>/timeframes/<int:timeframe_id>/features/<int:feature_id>/images/create/",
+        ObservationFeatureImageCreateView.as_view(),
+        name="observation-feature-image-create",
     ),
 ]
