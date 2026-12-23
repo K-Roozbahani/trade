@@ -45,6 +45,9 @@ from market.views.feature_definition_note import (
     FeatureDefinitionNoteCreateView,
 )
 from market.views.feature_category import FeatureCategoryCreateView
+from market.views.feature_definition import FeatureDefinitionCreateView
+
+
 
 app_name = "market"
 
@@ -177,5 +180,10 @@ urlpatterns = [
         "feature-categories/create/",
         FeatureCategoryCreateView.as_view(),
         name="feature-category-create",
+    ),
+    path(
+        "feature-definitions/create/",
+        FeatureDefinitionCreateView.as_view(),
+        name="feature-definition-create",
     ),
 ]
