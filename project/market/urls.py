@@ -30,6 +30,9 @@ from market.views.observation_feature_note import (
 from market.views.observation_market_level_image import (
     ObservationMarketLevelImageCreateView,
 )
+from market.views.observation_market_level_note import (
+    ObservationMarketLevelNoteCreateView,
+)
 
 
 app_name = "market"
@@ -118,5 +121,10 @@ urlpatterns = [
         "observations/<int:observation_id>/timeframes/<int:timeframe_id>/market-levels/<int:market_level_id>/images/create/",
         ObservationMarketLevelImageCreateView.as_view(),
         name="observation-market-level-image-create",
+    ),
+    path(
+        "observations/<int:observation_id>/timeframes/<int:timeframe_id>/market-levels/<int:market_level_id>/notes/create/",
+        ObservationMarketLevelNoteCreateView.as_view(),
+        name="observation-market-level-note-create",
     ),
 ]
