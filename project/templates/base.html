@@ -1,0 +1,85 @@
+{% load static %}
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{% block title %}Trading Research{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="app-layout">
+
+        <header class="topbar">
+            <a class="brand" href="{% url 'market:observation-list' %}">
+                Trading Research
+            </a>
+
+            <nav class="main-navigation" aria-label="Main navigation">
+                {% block main_navigation %}
+                    {# Add project navigation links here. #}
+                {% endblock %}
+            </nav>
+
+            <div class="topbar-actions">
+                {% block topbar_actions %}{% endblock %}
+            </div>
+        </header>
+
+        <div class="page-layout">
+            <aside class="sidebar" id="page-sidebar">
+                <div class="sidebar-header">
+                    <h2>{% block sidebar_title %}Filters & Search{% endblock %}</h2>
+
+                    <button
+                        class="sidebar-toggle"
+                        type="button"
+                        aria-controls="page-sidebar"
+                        aria-expanded="true"
+                        data-sidebar-toggle
+                        aria-label="Collapse sidebar"
+                        title="Collapse sidebar"
+                    >
+                        <span aria-hidden="true">‹</span>
+                    </button>
+                </div>
+
+                <div class="sidebar-content">
+                    {% block sidebar %}
+                        {# Put page-specific search and filters here. #}
+                    {% endblock %}
+                </div>
+            </aside>
+
+            <main class="main-content" id="main-content">
+                {% block breadcrumbs %}{% endblock %}
+
+                {% if messages %}
+                    <section class="messages" aria-label="Notifications">
+                        {% for message in messages %}
+                            <div class="message message-{{ message.tags|default:'info' }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </section>
+                {% endif %}
+
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+
+        <footer class="site-footer">
+            {% block footer %}
+                <span>Trading Research</span>
+            {% endblock %}
+        </footer>
+
+    </div>
+
+    <script src="{% static 'js/sidebar.js' %}" defer></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
