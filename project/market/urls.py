@@ -48,7 +48,7 @@ from market.views.feature_category import FeatureCategoryCreateView
 from market.views.feature_definition import FeatureDefinitionCreateView
 from market.views.market_level import MarketLevelCreateView
 from market.views.timeframe import TimeframeCreateView
-
+from market.views.instrument import InstrumentCreateView
 
 
 app_name = "market"
@@ -197,5 +197,10 @@ urlpatterns = [
         "timeframes/create/",
         TimeframeCreateView.as_view(),
         name="timeframe-create",
+    ),
+    path(
+        "instruments/create/",
+        InstrumentCreateView.as_view(),
+        name="instrument-create",
     ),
 ]
