@@ -38,7 +38,9 @@ from market.views.scenario_note import ScenarioNoteCreateView
 from market.views.market_review_image import MarketReviewImageCreateView
 from market.views.market_review_note import MarketReviewNoteCreateView
 from market.views.observation_tag import ObservationTagCreateView
-
+from market.views.feature_definition_tag import (
+    FeatureDefinitionTagCreateView,
+)
 
 app_name = "market"
 
@@ -156,5 +158,10 @@ urlpatterns = [
         "observations/<int:observation_id>/tags/create/",
         ObservationTagCreateView.as_view(),
         name="observation-tag-create",
+    ),
+    path(
+        "feature-definitions/<int:feature_definition_id>/tags/create/",
+        FeatureDefinitionTagCreateView.as_view(),
+        name="feature-definition-tag-create",
     ),
 ]
