@@ -13,6 +13,7 @@ from market.views.observation_feature import ObservationFeatureCreateView
 from market.views.observation_market_level import ObservationMarketLevelCreateView
 from market.views.scenario import ScenarioCreateView
 from market.views.market_review import MarketReviewCreateView
+from market.views.observation_image import ObservationImageCreateView
 
 
 app_name = "market"
@@ -67,5 +68,10 @@ urlpatterns = [
         "observations/<int:observation_id>/reviews/create/",
         MarketReviewCreateView.as_view(),
         name="market-review-create",
+    ),
+    path(
+        "observations/<int:observation_id>/images/create/",
+        ObservationImageCreateView.as_view(),
+        name="observation-image-create",
     ),
 ]
