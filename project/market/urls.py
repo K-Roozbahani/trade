@@ -33,6 +33,7 @@ from market.views.observation_market_level_image import (
 from market.views.observation_market_level_note import (
     ObservationMarketLevelNoteCreateView,
 )
+from market.views.scenario_image import ScenarioImageCreateView
 
 
 app_name = "market"
@@ -126,5 +127,10 @@ urlpatterns = [
         "observations/<int:observation_id>/timeframes/<int:timeframe_id>/market-levels/<int:market_level_id>/notes/create/",
         ObservationMarketLevelNoteCreateView.as_view(),
         name="observation-market-level-note-create",
+    ),
+    path(
+        "observations/<int:observation_id>/scenarios/<int:scenario_id>/images/create/",
+        ScenarioImageCreateView.as_view(),
+        name="scenario-image-create",
     ),
 ]
