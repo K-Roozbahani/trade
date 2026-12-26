@@ -1,0 +1,30 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Scenario Note</h1>
+
+<p>Observation: {{ observation }}</p>
+<p>Scenario: {{ scenario }}</p>
+
+<h3>{{ scenario_note.title }}</h3>
+
+<div>
+    {{ scenario_note.content|linebreaksbr }}
+</div>
+
+<p>Created at: {{ scenario_note.created_at }}</p>
+<p>Updated at: {{ scenario_note.updated_at }}</p>
+
+<a href="{% url 'market:scenario-note-update' observation.pk scenario.pk scenario_note.pk %}">
+    Update
+</a>
+
+<a href="{% url 'market:scenario-note-delete' observation.pk scenario.pk scenario_note.pk %}">
+    Delete
+</a>
+
+<a href="{% url 'market:observation-detail' observation.pk %}">
+    Back to Observation
+</a>
+{% endblock %}
