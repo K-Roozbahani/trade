@@ -1,70 +1,138 @@
+
 {% extends "base.html" %}
 
-{% block title %}Feature Details{% endblock %}
+{% block title %}{{ observation_feature.feature.name }} | Feature Details{% endblock %}
 
 {% block content %}
 <section class="page-section">
+
     <div class="page-header">
-        <h1>Feature Details</h1>
-        <p>
-            Observation: {{ observation }}
-            |
-            Timeframe: {{ observation_timeframe.timeframe }}
-        </p>
-    </div>
-
-    <div class="detail-container">
-        <div class="detail-item">
-            <strong>Feature:</strong>
-            {{ observation_feature.feature }}
+        <div>
+            <h1>{{ observation_feature.feature.name }}</h1>
+            <p class="text-muted">
+                {{ observation.instrument.symbol }}
+                /
+                {{ observation_timeframe.timeframe.name }}
+            </p>
         </div>
 
-        <div class="detail-item">
-            <strong>Number Value:</strong>
-            {{ observation_feature.value_number|default_if_none:"-" }}
-        </div>
+        <div class="page-actions">
+            <a href="{% url 'market:observation-feature-update' observation.pk observation_timeframe.pk observation_feature.pk %}"
+               class="btn btn-primary">
+                Edit
+            </a>
 
-        <div class="detail-item">
-            <strong>Boolean Value:</strong>
-            {{ observation_feature.value_boolean|default_if_none:"-" }}
-        </div>
+            <a href="{% url 'market:observation-feature-delete' observation.pk observation_timeframe.pk observation_feature.pk %}"
+               class="btn btn-danger">
+                Delete
+            </a>
 
-        <div class="detail-item">
-            <strong>Choice Value:</strong>
-            {{ observation_feature.value_choice|default_if_none:"-" }}
-        </div>
-
-        <div class="detail-item">
-            <strong>Text Value:</strong>
-            {{ observation_feature.value_text|default_if_none:"-" }}
-        </div>
-
-        <div class="detail-item">
-            <strong>Created At:</strong>
-            {{ observation_feature.created_at }}
-        </div>
-
-        <div class="detail-item">
-            <strong>Updated At:</strong>
-            {{ observation_feature.updated_at }}
+            <a href="{% url 'market:observation-detail' observation.pk %}"
+               class="btn btn-secondary">
+                Back to Observation
+            </a>
         </div>
     </div>
 
-    <div class="page-actions">
-        <a href="{% url 'market:observation-feature-update' observation.pk observation_timeframe.pk observation_feature.pk %}"
-           class="btn btn-primary">
-            Edit
-        </a>
+    <div class="detail-section">
+        <h2>Feature Information</h2>
 
-        <a href="{% url 'market:observation-feature-delete' observation.pk observation_timeframe.pk observation_feature.pk %}"
-           class="btn btn-danger">
-            Delete
-        </a>
+        <div class="detail-container">
+            <div class="detail-item">
+                <strong>Feature:</strong>
+                {{ observation_feature.feature.name }}
+            </div>
 
-        <a href="{% url 'market:observation-detail' observation.pk %}"
-           class="btn btn-secondary">
-            Back
-        </a>
+            <div class="detail-item">
+                <strong>Category:</strong>
+                {{ observation_feature.feature.category.name }}
+            </div>
+
+            <div class="detail-item">
+                <strong>Value Type:</strong>
+                {{ observation_feature.feature.get_value_type_display }}
+            </div>
+
+            <div class="detail-item">
+                <strong>Value:</strong>
+
+                {% if observation_feature.feature.value_type == "NUMBER" %}
+                    {{ observation_feature.value_number|default_if_none:"-" }}
+
+                {% elif observation_feature.feature.value_type == "BOOLEAN" %}
+                    {% if observation_feature.value_boolean == True %}
+                        Yes
+                    {% elif observation_feature.value_boolean == False %}
+                        No
+                    {% else %}
+                        -
+                    {% endif %}
+
+                {% elif observation_feature.feature.value_type == "CHOICE" %}
+                    {{ observation_feature.value_choice|default:"-" }}
+
+                {% elif observation_feature.feature.value_type == "TEXT" %}
+                    {{ observation_feature.value_text|default:"-"|linebreaksbr }}
+
+                {% else %}
+                    -
+                {% endif %}
+            </div>
+
+            <div class="detail-item">
+                <strong>Created At:</strong>
+                {{ observation_feature.created_at|date:"Y-m-d H:i" }}
+            </div>
+
+            <div class="detail-item">
+                <strong>Updated At:</strong>
+                {{ observation_feature.updated_at|date:"Y-m-d H:i" }}
+            </div>
+        </div>
     </div>
+
+    <div class="detail-section">
+        <div class="detail-section-header">
+            <h2>Notes</h2>
+
+            <a href="{% url 'market:observation-feature-note-create' observation.pk observation_timeframe.pk observation_feature.pk %}">
+                + Add Note
+            </a>
+        </div>
+
+        {% for note in observation_feature.notes.all %}
+            <div class="detail-item">
+                <strong>{{ note.title }}</strong>
+                <p>{{ note.content|linebreaksbr }}</p>
+            </div>
+        {% empty %}
+            <div class="empty-state">
+                No notes added yet.
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="detail-section">
+        <div class="detail-section-header">
+            <h2>Images</h2>
+
+            <a href="{% url 'market:observation-feature-image-create' observation.pk observation_timeframe.pk observation_feature.pk %}">
+                + Add Image
+            </a>
+        </div>
+
+        <div class="image-grid">
+            {% for image in observation_feature.images.all %}
+                <a href="{{ image.image.url }}" target="_blank">
+                    <img src="{{ image.image.url }}" alt="Feature Image">
+                </a>
+            {% empty %}
+                <div class="empty-state">
+                    No images added yet.
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
 </section>
 {% endblock %}
