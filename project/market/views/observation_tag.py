@@ -1,19 +1,21 @@
+
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.views.generic import CreateView
 
 from market.forms import ObservationTagCreateForm
-from market.models import Observation
+from market.models import Observation, ObservationTag
 
 
 class ObservationTagCreateView(CreateView):
+    model = ObservationTag
     form_class = ObservationTagCreateForm
-    template_name = "market/observation_tag/create.html"
+    template_name = "market/observation_tag/form.html"
 
     def dispatch(self, request, *args, **kwargs):
         self.observation = get_object_or_404(
             Observation,
-            pk=self.kwargs["observation_id"],
+            pk=kwargs["observation_id"],
         )
         return super().dispatch(request, *args, **kwargs)
 

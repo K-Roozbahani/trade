@@ -1,0 +1,19 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Add Tag to Observation</h1>
+
+<p>Observation: {{ observation }}</p>
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+
+    <button type="submit">Add Tag</button>
+</form>
+
+<a href="{% url 'market:observation-detail' observation.pk %}">
+    Cancel
+</a>
+{% endblock %}
