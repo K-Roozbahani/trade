@@ -1403,3 +1403,219 @@ tbody tr:last-child td {
         text-align: center;
     }
 }
+/* =========================================
+   Timeframe Layout
+========================================= */
+
+.timeframe-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.timeframe-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.timeframe-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.timeframe-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.timeframe-heading h3 {
+    margin: 0;
+    color: var(--text-primary);
+}
+
+/* =========================================
+   Timeframe Columns
+========================================= */
+
+.timeframe-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    padding: 16px;
+}
+
+.timeframe-column {
+    min-width: 0;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.timeframe-column-header {
+    padding: 12px 14px;
+    background: var(--bg-card-hover);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.timeframe-column-header h4 {
+    margin: 0;
+    color: var(--text-primary);
+}
+
+.timeframe-items {
+    padding: 8px 12px;
+}
+
+.timeframe-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border-color);
+    min-width: 0;
+}
+
+.timeframe-item:last-child {
+    border-bottom: none;
+}
+
+.timeframe-item-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    flex: 1;
+}
+
+.timeframe-item-info > a {
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+}
+
+.item-meta {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.timeframe-card .item-actions,
+.timeframe-card .action-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.timeframe-column-footer {
+    padding: 12px;
+    border-top: 1px solid var(--border-color);
+}
+
+/* =========================================
+   Timeframe Actions
+========================================= */
+
+.timeframe-card .icon-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 18px;
+    line-height: 1;
+}
+
+.timeframe-card .edit-action {
+    color: var(--accent);
+}
+
+.timeframe-card .delete-action {
+    color: var(--danger);
+}
+
+.timeframe-card .edit-action:hover {
+    background: rgba(59, 130, 246, 0.12);
+}
+
+.timeframe-card .delete-action:hover {
+    background: rgba(239, 68, 68, 0.12);
+}
+
+.add-item-link {
+    color: var(--accent);
+    font-size: 13px;
+}
+
+/* =========================================
+   Notes and Images
+========================================= */
+
+.timeframe-extra-sections {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    padding: 0 16px 16px;
+}
+
+.timeframe-extra-section {
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+}
+
+.extra-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.extra-section-header h4 {
+    margin: 0;
+    color: var(--text-primary);
+}
+
+/* =========================================
+   Responsive
+========================================= */
+
+@media (max-width: 768px) {
+    .timeframe-columns,
+    .timeframe-extra-sections {
+        grid-template-columns: 1fr;
+    }
+
+    .timeframe-header {
+        flex-wrap: wrap;
+    }
+
+    .timeframe-heading {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 480px) {
+    .timeframe-header {
+        padding: 12px;
+    }
+
+    .timeframe-columns {
+        padding: 12px;
+    }
+
+    .timeframe-extra-sections {
+        padding: 0 12px 12px;
+    }
+}

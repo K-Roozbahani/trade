@@ -42,7 +42,7 @@ class ObservationTimeframeCreateView(CreateView):
 class ObservationTimeframeUpdateView(UpdateView):
     model = ObservationTimeframe
     form_class = ObservationTimeframeCreateForm
-    template_name = "market/observation_timeframe/update.html"
+    template_name = "market/observation_timeframe/form.html"
     context_object_name = "observation_timeframe"
 
     def dispatch(self, request, *args, **kwargs):

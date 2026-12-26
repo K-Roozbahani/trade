@@ -8,11 +8,35 @@ from market.views.observation import (
     ObservationListView,
     ObservationUpdateView,
 )
-from market.views.observation_timeframe import ObservationTimeframeCreateView
-from market.views.observation_feature import ObservationFeatureCreateView
-from market.views.observation_market_level import ObservationMarketLevelCreateView
-from market.views.scenario import ScenarioCreateView
-from market.views.market_review import MarketReviewCreateView
+from market.views.observation_timeframe import (
+    ObservationTimeframeCreateView,
+    ObservationTimeframeDeleteView,
+    ObservationTimeframeUpdateView,
+)
+from market.views.observation_feature import (
+    ObservationFeatureCreateView,
+    ObservationFeatureDeleteView,
+    ObservationFeatureDetailView,
+    ObservationFeatureUpdateView,
+)
+from market.views.observation_market_level import (
+    ObservationMarketLevelCreateView,
+    ObservationMarketLevelDeleteView,
+    ObservationMarketLevelDetailView,
+    ObservationMarketLevelUpdateView,
+)
+from market.views.scenario import (
+    ScenarioCreateView,
+    ScenarioDeleteView,
+    ScenarioDetailView,
+    ScenarioUpdateView,
+)
+from market.views.market_review import (
+    MarketReviewCreateView,
+    MarketReviewDeleteView,
+    MarketReviewDetailView,
+    MarketReviewUpdateView,
+)
 from market.views.observation_image import ObservationImageCreateView
 from market.views.observation_note import ObservationNoteCreateView
 from market.views.observation_timeframe_image import (
@@ -65,7 +89,6 @@ from market.views.market_level import (
     MarketLevelListView,
     MarketLevelUpdateView,
 )
-
 from market.views.timeframe import (
     TimeframeCreateView,
     TimeframeDeleteView,
@@ -90,6 +113,7 @@ from market.views.tag import (
 
 
 app_name = "market"
+
 
 urlpatterns = [
     # Observations
@@ -125,6 +149,16 @@ urlpatterns = [
         ObservationTimeframeCreateView.as_view(),
         name="observation-timeframe-create",
     ),
+    path(
+        "observations/<int:observation_id>/timeframes/<int:pk>/update/",
+        ObservationTimeframeUpdateView.as_view(),
+        name="observation-timeframe-update",
+    ),
+    path(
+        "observations/<int:observation_id>/timeframes/<int:pk>/delete/",
+        ObservationTimeframeDeleteView.as_view(),
+        name="observation-timeframe-delete",
+    ),
 
     # Observation Features
     path(
@@ -132,12 +166,42 @@ urlpatterns = [
         ObservationFeatureCreateView.as_view(),
         name="observation-feature-create",
     ),
+    path(
+        "observations/<int:observation_id>/timeframes/<int:timeframe_id>/features/<int:pk>/",
+        ObservationFeatureDetailView.as_view(),
+        name="observation-feature-detail",
+    ),
+    path(
+        "observations/<int:observation_id>/timeframes/<int:timeframe_id>/features/<int:pk>/update/",
+        ObservationFeatureUpdateView.as_view(),
+        name="observation-feature-update",
+    ),
+    path(
+        "observations/<int:observation_id>/timeframes/<int:timeframe_id>/features/<int:pk>/delete/",
+        ObservationFeatureDeleteView.as_view(),
+        name="observation-feature-delete",
+    ),
 
     # Observation Market Levels
     path(
         "observations/<int:observation_id>/timeframes/<int:timeframe_id>/market-levels/create/",
         ObservationMarketLevelCreateView.as_view(),
         name="observation-market-level-create",
+    ),
+    path(
+        "observations/<int:observation_id>/timeframes/<int:timeframe_id>/market-levels/<int:pk>/",
+        ObservationMarketLevelDetailView.as_view(),
+        name="observation-market-level-detail",
+    ),
+    path(
+        "observations/<int:observation_id>/timeframes/<int:timeframe_id>/market-levels/<int:pk>/update/",
+        ObservationMarketLevelUpdateView.as_view(),
+        name="observation-market-level-update",
+    ),
+    path(
+        "observations/<int:observation_id>/timeframes/<int:timeframe_id>/market-levels/<int:pk>/delete/",
+        ObservationMarketLevelDeleteView.as_view(),
+        name="observation-market-level-delete",
     ),
 
     # Scenarios
@@ -147,9 +211,41 @@ urlpatterns = [
         name="scenario-create",
     ),
     path(
+        "observations/<int:observation_id>/scenarios/<int:pk>/",
+        ScenarioDetailView.as_view(),
+        name="scenario-detail",
+    ),
+    path(
+        "observations/<int:observation_id>/scenarios/<int:pk>/update/",
+        ScenarioUpdateView.as_view(),
+        name="scenario-update",
+    ),
+    path(
+        "observations/<int:observation_id>/scenarios/<int:pk>/delete/",
+        ScenarioDeleteView.as_view(),
+        name="scenario-delete",
+    ),
+
+    # Market Reviews
+    path(
         "observations/<int:observation_id>/reviews/create/",
         MarketReviewCreateView.as_view(),
         name="market-review-create",
+    ),
+    path(
+        "observations/<int:observation_id>/reviews/<int:pk>/",
+        MarketReviewDetailView.as_view(),
+        name="market-review-detail",
+    ),
+    path(
+        "observations/<int:observation_id>/reviews/<int:pk>/update/",
+        MarketReviewUpdateView.as_view(),
+        name="market-review-update",
+    ),
+    path(
+        "observations/<int:observation_id>/reviews/<int:pk>/delete/",
+        MarketReviewDeleteView.as_view(),
+        name="market-review-delete",
     ),
 
     # Observation Images and Notes

@@ -1,39 +1,39 @@
-
 {% extends "base.html" %}
 
-{% block title %}Observation Detail | Trading Research{% endblock %}
-
-{% block page_heading %}Observation Details{% endblock %}
+{% block title %}Observation Detail{% endblock %}
 
 {% block content %}
 
 <div class="page-header">
     <div>
-        <h1 class="page-title">
+        <h1 class="page-title">Observation Detail</h1>
+        <p class="page-description">
             {{ observation.instrument.symbol }}
-        </h1>
-        <p class="text-muted">
+            <span class="text-muted">·</span>
             {{ observation.observed_at|date:"Y-m-d H:i" }}
         </p>
     </div>
 
     <div class="page-actions">
         <a href="{% url 'market:observation-update' observation.pk %}"
-           class="btn btn-primary">
+           class="btn btn-secondary">
             Edit Observation
         </a>
-
-        <a href="{% url 'market:observation-delete' observation.pk %}"
-           class="btn btn-danger">
-            Delete
+        <a href="{% url 'market:observation-list' %}"
+           class="btn btn-secondary">
+            Back
         </a>
     </div>
 </div>
 
-<!-- Market Information -->
-<div class="card">
-    <div class="card-header">
-        <h2>Market Information</h2>
+
+{# ================================================== #}
+{# Observation Information                            #}
+{# ================================================== #}
+
+<section class="detail-section card">
+    <div class="detail-section-header">
+        <h2 class="card-title">Market Information</h2>
     </div>
 
     <div class="detail-grid">
@@ -53,7 +53,7 @@
 
         <div class="detail-item">
             <span class="detail-label">Current Price</span>
-            <span class="detail-value text-mono">
+            <span class="detail-value">
                 {{ observation.current_price }}
             </span>
         </div>
@@ -61,23 +61,39 @@
         <div class="detail-item">
             <span class="detail-label">Market Session</span>
             <span class="detail-value">
-                {{ observation.get_market_session_display|default:"-" }}
+                {{ observation.get_market_session_display|default:"—" }}
             </span>
         </div>
 
         <div class="detail-item">
             <span class="detail-label">Market Condition</span>
             <span class="detail-value">
-                {{ observation.get_market_condition_display|default:"-" }}
+                {{ observation.get_market_condition_display|default:"—" }}
+            </span>
+        </div>
+
+        <div class="detail-item">
+            <span class="detail-label">Created At</span>
+            <span class="detail-value">
+                {{ observation.created_at|date:"Y-m-d H:i" }}
             </span>
         </div>
     </div>
-</div>
+</section>
 
-<!-- Timeframes -->
-<div class="card">
-    <div class="card-header">
-        <h2>Timeframes</h2>
+
+{# ================================================== #}
+{# Timeframes                                         #}
+{# ================================================== #}
+
+{# ================================================== #}
+{# Timeframes                                         #}
+{# ================================================== #}
+
+<section class="detail-section">
+
+    <div class="detail-section-header">
+        <h2 class="detail-section-title">Timeframes</h2>
 
         <a href="{% url 'market:observation-timeframe-create' observation.pk %}"
            class="btn btn-primary btn-sm">
@@ -85,55 +101,277 @@
         </a>
     </div>
 
-    {% for item in observation.timeframes.all %}
-        <div class="detail-section">
+    <div class="timeframe-list">
 
-            <div class="detail-section-header">
-                <strong>{{ item.timeframe }}</strong>
+        {% for item in observation.timeframes.all %}
 
-                <span class="badge-neutral">
-                    {{ item.get_direction_display }}
-                </span>
-            </div>
+            <article class="timeframe-card">
 
-            <div class="section-actions">
-                <a href="{% url 'market:observation-feature-create' observation.pk item.pk %}"
-                   class="btn btn-secondary btn-sm">
-                    + Add Feature
-                </a>
+                {# Timeframe Header #}
+                <header class="timeframe-header">
 
-                <a href="{% url 'market:observation-market-level-create' observation.pk item.pk %}"
-                   class="btn btn-secondary btn-sm">
-                    + Add Market Level
-                </a>
+                    <div class="timeframe-heading">
+                        <h3>{{ item.timeframe }}</h3>
 
-                <a href="{% url 'market:observation-timeframe-note-create' observation.pk item.pk %}"
-                   class="btn btn-secondary btn-sm">
-                    + Add Note
-                </a>
+                        <span class="badge badge-neutral">
+                            {{ item.get_direction_display }}
+                        </span>
+                    </div>
 
-                <a href="{% url 'market:observation-timeframe-image-create' observation.pk item.pk %}"
-                   class="btn btn-secondary btn-sm">
-                    + Add Image
-                </a>
-            </div>
+                    <div class="action-group">
 
-            <div class="text-muted">
-                {{ item.notes.all|length }} Notes
-                ·
-                {{ item.images.all|length }} Images
-            </div>
+                        <a href="{% url 'market:observation-timeframe-update' observation.pk item.pk %}"
+                           class="icon-action edit-action"
+                           title="Edit Timeframe"
+                           aria-label="Edit Timeframe">
+                            ✎
+                        </a>
 
+                        <a href="{% url 'market:observation-timeframe-delete' observation.pk item.pk %}"
+                           class="icon-action delete-action"
+                           title="Delete Timeframe"
+                           aria-label="Delete Timeframe">
+                            ×
+                        </a>
+
+                    </div>
+
+                </header>
+
+
+                {# Features and Market Levels #}
+                <div class="timeframe-columns">
+
+                    {# Features #}
+                    <section class="timeframe-column">
+
+                        <div class="timeframe-column-header">
+                            <h4>Features</h4>
+                        </div>
+
+                        <div class="timeframe-items">
+
+                            {% for feature_item in item.features.all %}
+
+                                <div class="timeframe-item">
+
+                                    <div class="timeframe-item-info">
+
+                                        <a href="{% url 'market:observation-feature-detail' observation.pk item.pk feature_item.pk %}">
+                                            {{ feature_item.feature.name }}
+                                        </a>
+
+                                        {% if feature_item.feature.category %}
+                                            <span class="item-meta">
+                                                {{ feature_item.feature.category.name }}
+                                            </span>
+                                        {% endif %}
+
+                                    </div>
+
+                                    <div class="item-actions">
+
+                                        <a href="{% url 'market:observation-feature-update' observation.pk item.pk feature_item.pk %}"
+                                           class="icon-action edit-action"
+                                           title="Edit Feature"
+                                           aria-label="Edit Feature">
+                                            ✎
+                                        </a>
+
+                                        <a href="{% url 'market:observation-feature-delete' observation.pk item.pk feature_item.pk %}"
+                                           class="icon-action delete-action"
+                                           title="Delete Feature"
+                                           aria-label="Delete Feature">
+                                            ×
+                                        </a>
+
+                                    </div>
+
+                                </div>
+
+                            {% empty %}
+
+                                <p class="empty-message">
+                                    No features added.
+                                </p>
+
+                            {% endfor %}
+
+                        </div>
+
+                        <div class="timeframe-column-footer">
+                            <a href="{% url 'market:observation-feature-create' observation.pk item.pk %}"
+                               class="add-item-link">
+                                + Add Feature
+                            </a>
+                        </div>
+
+                    </section>
+
+
+                    {# Market Levels #}
+                    <section class="timeframe-column">
+
+                        <div class="timeframe-column-header">
+                            <h4>Market Levels</h4>
+                        </div>
+
+                        <div class="timeframe-items">
+
+                            {% for level in item.market_levels.all %}
+
+                                <div class="timeframe-item">
+
+                                    <div class="timeframe-item-info">
+
+                                        <a href="{% url 'market:observation-market-level-detail' observation.pk item.pk level.pk %}">
+                                            {{ level.market_level.name }}
+                                        </a>
+
+                                    </div>
+
+                                    <div class="item-actions">
+
+                                        <a href="{% url 'market:observation-market-level-update' observation.pk item.pk level.pk %}"
+                                           class="icon-action edit-action"
+                                           title="Edit Market Level"
+                                           aria-label="Edit Market Level">
+                                            ✎
+                                        </a>
+
+                                        <a href="{% url 'market:observation-market-level-delete' observation.pk item.pk level.pk %}"
+                                           class="icon-action delete-action"
+                                           title="Delete Market Level"
+                                           aria-label="Delete Market Level">
+                                            ×
+                                        </a>
+
+                                    </div>
+
+                                </div>
+
+                            {% empty %}
+
+                                <p class="empty-message">
+                                    No market levels added.
+                                </p>
+
+                            {% endfor %}
+
+                        </div>
+
+                        <div class="timeframe-column-footer">
+                            <a href="{% url 'market:observation-market-level-create' observation.pk item.pk %}"
+                               class="add-item-link">
+                                + Add Market Level
+                            </a>
+                        </div>
+
+                    </section>
+
+                </div>
+
+
+                {# Notes and Images #}
+                <div class="timeframe-extra-sections">
+
+                    {# Notes #}
+                    <section class="timeframe-extra-section">
+
+                        <div class="extra-section-header">
+                            <h4>Notes</h4>
+
+                            <a href="{% url 'market:observation-timeframe-note-create' observation.pk item.pk %}"
+                               class="btn btn-secondary btn-sm">
+                                + Add Note
+                            </a>
+                        </div>
+
+                        {% for note in item.notes.all %}
+
+                            <div class="note-item">
+                                <strong>{{ note.title }}</strong>
+                                <p>{{ note.content|linebreaksbr }}</p>
+                            </div>
+
+                        {% empty %}
+
+                            <p class="empty-message">
+                                No notes added.
+                            </p>
+
+                        {% endfor %}
+
+                    </section>
+
+
+                    {# Images #}
+                    <section class="timeframe-extra-section">
+
+                        <div class="extra-section-header">
+                            <h4>Images</h4>
+
+                            <a href="{% url 'market:observation-timeframe-image-create' observation.pk item.pk %}"
+                               class="btn btn-secondary btn-sm">
+                                + Add Image
+                            </a>
+                        </div>
+
+                        <div class="image-list">
+
+                            {% for image in item.images.all %}
+
+                                <div class="image-item">
+
+                                    {% if image.image %}
+                                        <a href="{{ image.image.url }}" target="_blank">
+                                            <img src="{{ image.image.url }}"
+                                                 alt="Timeframe image">
+                                        </a>
+                                    {% endif %}
+
+                                </div>
+
+                            {% empty %}
+
+                                <p class="empty-message">
+                                    No images added.
+                                </p>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </section>
+
+                </div>
+
+            </article>
+
+        {% empty %}
+
+            <p class="empty-message">
+                No timeframes added.
+            </p>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{# ================================================== #}
+{# Scenarios                                          #}
+{# ================================================== #}
+
+<section class="detail-section">
+    <div class="detail-section-header">
+        <div>
+            <h2 class="card-title">Scenarios</h2>
+            <p class="text-muted text-small">
+                Possible market paths and expected outcomes
+            </p>
         </div>
-    {% empty %}
-        <p class="empty-state">No timeframes added yet.</p>
-    {% endfor %}
-</div>
-
-<!-- Scenarios -->
-<div class="card">
-    <div class="card-header">
-        <h2>Scenarios</h2>
 
         <a href="{% url 'market:scenario-create' observation.pk %}"
            class="btn btn-primary btn-sm">
@@ -141,31 +379,176 @@
         </a>
     </div>
 
-    {% for scenario in observation.scenarios.all %}
-        <div class="detail-section">
-            <strong>{{ scenario.get_direction_display }}</strong>
+    <div class="nested-list">
 
-            <div class="section-actions">
-                <a href="{% url 'market:scenario-note-create' observation.pk scenario.pk %}"
-                   class="btn btn-secondary btn-sm">
-                    + Add Note
-                </a>
+        {% for scenario in observation.scenarios.all %}
 
-                <a href="{% url 'market:scenario-image-create' observation.pk scenario.pk %}"
-                   class="btn btn-secondary btn-sm">
-                    + Add Image
-                </a>
+            <article class="nested-card scenario-card">
+
+                <header class="nested-card-header">
+                    <div class="nested-card-title">
+                        <h3>
+                            Scenario #{{ forloop.counter }}
+                        </h3>
+
+                        <span class="badge badge-neutral">
+                            {{ scenario.get_direction_display }}
+                        </span>
+
+                        {% if scenario.real %}
+                            <span class="badge badge-success">Real</span>
+                        {% else %}
+                            <span class="badge badge-warning">Hypothetical</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="action-group">
+                        <a href="{% url 'market:scenario-detail' observation.pk scenario.pk %}"
+                           class="icon-action view-action"
+                           title="View Scenario"
+                           aria-label="View Scenario">
+                            ↗
+                        </a>
+
+                        <a href="{% url 'market:scenario-update' observation.pk scenario.pk %}"
+                           class="icon-action edit-action"
+                           title="Edit Scenario"
+                           aria-label="Edit Scenario">
+                            ✎
+                        </a>
+
+                        <a href="{% url 'market:scenario-delete' observation.pk scenario.pk %}"
+                           class="icon-action delete-action"
+                           title="Delete Scenario"
+                           aria-label="Delete Scenario">
+                            ×
+                        </a>
+                    </div>
+                </header>
+
+
+                <div class="nested-card-body">
+
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <span class="detail-label">Price</span>
+                            <span class="detail-value">
+                                {{ scenario.price }}
+                            </span>
+                        </div>
+
+                        <div class="detail-item">
+                            <span class="detail-label">Stop Loss</span>
+                            <span class="detail-value">
+                                {{ scenario.stop_loss|default:"—" }}
+                            </span>
+                        </div>
+
+                        <div class="detail-item">
+                            <span class="detail-label">Take Profit</span>
+                            <span class="detail-value">
+                                {{ scenario.take_profit|default:"—" }}
+                            </span>
+                        </div>
+
+                        <div class="detail-item">
+                            <span class="detail-label">Risk / Reward</span>
+                            <span class="detail-value">
+                                {{ scenario.risk_reward|default:"—" }}
+                            </span>
+                        </div>
+
+                        <div class="detail-item">
+                            <span class="detail-label">Result</span>
+                            <span class="detail-value">
+                                {{ scenario.result|default:"Pending" }}
+                            </span>
+                        </div>
+                    </div>
+
+
+                    <div class="child-section">
+                        <div class="child-section-header">
+                            <h4>Notes</h4>
+
+                            <a href="{% url 'market:scenario-note-create' observation.pk scenario.pk %}"
+                               class="btn btn-secondary btn-sm">
+                                + Add Note
+                            </a>
+                        </div>
+
+                        <div class="note-list">
+                            {% for note in scenario.notes.all %}
+
+                                <div class="note-item">
+                                    <h5>{{ note.title }}</h5>
+                                    <div class="note-content">
+                                        {{ note.content|linebreaksbr }}
+                                    </div>
+                                </div>
+
+                            {% empty %}
+                                <p class="empty-inline">No notes added.</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+
+                    <div class="child-section">
+                        <div class="child-section-header">
+                            <h4>Images</h4>
+
+                            <a href="{% url 'market:scenario-image-create' observation.pk scenario.pk %}"
+                               class="btn btn-secondary btn-sm">
+                                + Add Image
+                            </a>
+                        </div>
+
+                        <div class="image-list">
+                            {% for image in scenario.images.all %}
+
+                                <div class="image-item">
+                                    {% if image.image %}
+                                        <a href="{{ image.image.url }}" target="_blank">
+                                            <img src="{{ image.image.url }}"
+                                                 alt="Scenario image">
+                                        </a>
+                                    {% endif %}
+                                </div>
+
+                            {% empty %}
+                                <p class="empty-inline">No images added.</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                </div>
+            </article>
+
+        {% empty %}
+
+            <div class="empty-state card">
+                <p>No scenarios added.</p>
             </div>
-        </div>
-    {% empty %}
-        <p class="empty-state">No scenarios added yet.</p>
-    {% endfor %}
-</div>
 
-<!-- Market Reviews -->
-<div class="card">
-    <div class="card-header">
-        <h2>Market Reviews</h2>
+        {% endfor %}
+
+    </div>
+</section>
+
+
+{# ================================================== #}
+{# Market Reviews                                     #}
+{# ================================================== #}
+
+<section class="detail-section">
+    <div class="detail-section-header">
+        <div>
+            <h2 class="card-title">Market Reviews</h2>
+            <p class="text-muted text-small">
+                Review and compare actual market behavior
+            </p>
+        </div>
 
         <a href="{% url 'market:market-review-create' observation.pk %}"
            class="btn btn-primary btn-sm">
@@ -173,52 +556,217 @@
         </a>
     </div>
 
-    {% for review in observation.market_reviews.all %}
-        <div class="detail-section">
-            <strong>
-                {{ review.reviewed_at|date:"Y-m-d H:i" }}
-            </strong>
+    <div class="nested-list">
 
-            <div class="section-actions">
-                <a href="{% url 'market:market-review-note-create' observation.pk review.pk %}"
+        {% for review in observation.reviews.all %}
+
+            <article class="nested-card review-card">
+
+                <header class="nested-card-header">
+                    <div class="nested-card-title">
+                        <h3>
+                            Review #{{ forloop.counter }}
+                        </h3>
+
+                        <span class="text-muted text-small">
+                            {{ review.reviewed_at|date:"Y-m-d H:i" }}
+                        </span>
+                    </div>
+
+                    <div class="action-group">
+                        <a href="{% url 'market:market-review-detail' observation.pk review.pk %}"
+                           class="icon-action view-action"
+                           title="View Review"
+                           aria-label="View Review">
+                            ↗
+                        </a>
+
+                        <a href="{% url 'market:market-review-update' observation.pk review.pk %}"
+                           class="icon-action edit-action"
+                           title="Edit Review"
+                           aria-label="Edit Review">
+                            ✎
+                        </a>
+
+                        <a href="{% url 'market:market-review-delete' observation.pk review.pk %}"
+                           class="icon-action delete-action"
+                           title="Delete Review"
+                           aria-label="Delete Review">
+                            ×
+                        </a>
+                    </div>
+                </header>
+
+
+                <div class="nested-card-body">
+
+                    {% if review.observation_timeframe %}
+                        <div class="review-timeframe">
+                            <span class="detail-label">Timeframe</span>
+                            <span class="detail-value">
+                                {{ review.observation_timeframe.timeframe }}
+                            </span>
+                        </div>
+                    {% endif %}
+
+
+                    <div class="child-section">
+                        <div class="child-section-header">
+                            <h4>Notes</h4>
+
+                            <a href="{% url 'market:market-review-note-create' observation.pk review.pk %}"
+                               class="btn btn-secondary btn-sm">
+                                + Add Note
+                            </a>
+                        </div>
+
+                        <div class="note-list">
+                            {% for note in review.notes.all %}
+
+                                <div class="note-item">
+                                    <h5>{{ note.title }}</h5>
+                                    <div class="note-content">
+                                        {{ note.content|linebreaksbr }}
+                                    </div>
+                                </div>
+
+                            {% empty %}
+                                <p class="empty-inline">No notes added.</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+
+                    <div class="child-section">
+                        <div class="child-section-header">
+                            <h4>Images</h4>
+
+                            <a href="{% url 'market:market-review-image-create' observation.pk review.pk %}"
+                               class="btn btn-secondary btn-sm">
+                                + Add Image
+                            </a>
+                        </div>
+
+                        <div class="image-list">
+                            {% for image in review.images.all %}
+
+                                <div class="image-item">
+                                    {% if image.image %}
+                                        <a href="{{ image.image.url }}" target="_blank">
+                                            <img src="{{ image.image.url }}"
+                                                 alt="Market review image">
+                                        </a>
+                                    {% endif %}
+                                </div>
+
+                            {% empty %}
+                                <p class="empty-inline">No images added.</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                </div>
+            </article>
+
+        {% empty %}
+
+            <div class="empty-state card">
+                <p>No market reviews added.</p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+</section>
+
+
+{# ================================================== #}
+{# Observation Notes and Images                       #}
+{# ================================================== #}
+
+<section class="detail-section">
+    <div class="detail-section-header">
+        <div>
+            <h2 class="card-title">Observation Notes & Images</h2>
+            <p class="text-muted text-small">
+                General notes and attachments for this observation
+            </p>
+        </div>
+    </div>
+
+    <div class="content-columns">
+
+        <div class="content-panel">
+            <div class="child-section-header">
+                <h4>Notes</h4>
+
+                <a href="{% url 'market:observation-note-create' observation.pk %}"
                    class="btn btn-secondary btn-sm">
                     + Add Note
                 </a>
+            </div>
 
-                <a href="{% url 'market:market-review-image-create' observation.pk review.pk %}"
+            <div class="note-list">
+                {% for note in observation.notes.all %}
+
+                    <div class="note-item">
+                        <h5>{{ note.title }}</h5>
+                        <div class="note-content">
+                            {{ note.content|linebreaksbr }}
+                        </div>
+                    </div>
+
+                {% empty %}
+                    <p class="empty-inline">No notes added.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+
+        <div class="content-panel">
+            <div class="child-section-header">
+                <h4>Images</h4>
+
+                <a href="{% url 'market:observation-image-create' observation.pk %}"
                    class="btn btn-secondary btn-sm">
                     + Add Image
                 </a>
             </div>
+
+            <div class="image-list">
+                {% for image in observation.images.all %}
+
+                    <div class="image-item">
+                        {% if image.image %}
+                            <a href="{{ image.image.url }}" target="_blank">
+                                <img src="{{ image.image.url }}"
+                                     alt="Observation image">
+                            </a>
+                        {% endif %}
+                    </div>
+
+                {% empty %}
+                    <p class="empty-inline">No images added.</p>
+                {% endfor %}
+            </div>
         </div>
-    {% empty %}
-        <p class="empty-state">No reviews added yet.</p>
-    {% endfor %}
-</div>
 
-<!-- Observation Notes and Images -->
-<div class="card">
-    <div class="card-header">
-        <h2>Observation Notes & Images</h2>
     </div>
+</section>
 
-    <div class="section-actions">
-        <a href="{% url 'market:observation-note-create' observation.pk %}"
-           class="btn btn-secondary btn-sm">
-            + Add Note
-        </a>
 
-        <a href="{% url 'market:observation-image-create' observation.pk %}"
-           class="btn btn-secondary btn-sm">
-            + Add Image
-        </a>
-    </div>
-</div>
+{# ================================================== #}
+{# Tags                                               #}
+{# ================================================== #}
 
-<!-- Tags -->
-<div class="card">
-    <div class="card-header">
-        <h2>Tags</h2>
+<section class="detail-section">
+    <div class="detail-section-header">
+        <div>
+            <h2 class="card-title">Tags</h2>
+            <p class="text-muted text-small">
+                Labels associated with this observation
+            </p>
+        </div>
 
         <a href="{% url 'market:observation-tag-create' observation.pk %}"
            class="btn btn-primary btn-sm">
@@ -226,13 +774,36 @@
         </a>
     </div>
 
-    <div class="tag-list">
+    <div class="tag-list detail-tag-list">
         {% for tag in observation.tags.all %}
-            <span class="badge-neutral">{{ tag.name }}</span>
+
+            <div class="tag-item">
+                <a href="{% url 'market:tag-detail' tag.pk %}"
+                   class="tag-link">
+                    {{ tag.name }}
+                </a>
+
+                <div class="action-group">
+                    <a href="{% url 'market:tag-update' tag.pk %}"
+                       class="icon-action edit-action"
+                       title="Edit Tag"
+                       aria-label="Edit Tag">
+                        ✎
+                    </a>
+
+                    <a href="{% url 'market:tag-delete' tag.pk %}"
+                       class="icon-action delete-action"
+                       title="Delete Tag"
+                       aria-label="Delete Tag">
+                        ×
+                    </a>
+                </div>
+            </div>
+
         {% empty %}
-            <span class="text-muted">No tags added.</span>
+            <p class="empty-inline">No tags added.</p>
         {% endfor %}
     </div>
-</div>
+</section>
 
 {% endblock %}
