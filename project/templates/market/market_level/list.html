@@ -1,0 +1,129 @@
+
+{% extends "base.html" %}
+
+{% block title %}Market Levels | Trading Research{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Market Levels</h1>
+        <p>Manage your market level definitions.</p>
+    </div>
+
+    <a href="{% url 'market:market-level-create' %}" class="btn btn-primary">
+        <i class="fa-solid fa-plus"></i>
+        Add Market Level
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>All Market Levels</h2>
+        <span class="text-muted">
+            {{ page_obj.paginator.count }} items
+        </span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Symbol</th>
+                    <th>Description</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for market_level in market_levels %}
+                    <tr>
+                        <td>
+                            <strong>{{ market_level.name }}</strong>
+                        </td>
+
+                        <td>
+                            <span class="badge">
+                                {{ market_level.symbol }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ market_level.description|truncatechars:100 }}
+                        </td>
+
+                        <td>
+                            <div class="table-actions">
+                                <a
+                                    href="{% url 'market:market-level-detail' market_level.pk %}"
+                                    class="btn btn-sm btn-secondary"
+                                    title="View"
+                                >
+                                    View
+                                </a>
+
+                                <a
+                                    href="{% url 'market:market-level-update' market_level.pk %}"
+                                    class="btn btn-sm btn-secondary"
+                                    title="Edit"
+                                >
+                                    Edit
+                                </a>
+
+                                <a
+                                    href="{% url 'market:market-level-delete' market_level.pk %}"
+                                    class="btn btn-sm btn-danger"
+                                    title="Delete"
+                                >
+                                    Delete
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="4" class="empty-state">
+                            No market levels have been created yet.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if is_paginated %}
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page=1" class="btn btn-sm btn-secondary">
+                    First
+                </a>
+                <a
+                    href="?page={{ page_obj.previous_page_number }}"
+                    class="btn btn-sm btn-secondary"
+                >
+                    Previous
+                </a>
+            {% endif %}
+
+            <span class="pagination-info">
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            </span>
+
+            {% if page_obj.has_next %}
+                <a
+                    href="?page={{ page_obj.next_page_number }}"
+                    class="btn btn-sm btn-secondary"
+                >
+                    Next
+                </a>
+                <a
+                    href="?page={{ page_obj.paginator.num_pages }}"
+                    class="btn btn-sm btn-secondary"
+                >
+                    Last
+                </a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -46,7 +46,13 @@ from market.views.feature_definition_note import (
 )
 from market.views.feature_category import FeatureCategoryCreateView
 from market.views.feature_definition import FeatureDefinitionCreateView
-from market.views.market_level import MarketLevelCreateView
+from market.views.market_level import (
+    MarketLevelCreateView,
+    MarketLevelDeleteView,
+    MarketLevelDetailView,
+    MarketLevelListView,
+    MarketLevelUpdateView,
+)
 
 from market.views.timeframe import (
     TimeframeCreateView,
@@ -241,9 +247,29 @@ urlpatterns = [
 
     # Market Levels
     path(
+        "market-levels/",
+        MarketLevelListView.as_view(),
+        name="market-level-list",
+    ),
+    path(
         "market-levels/create/",
         MarketLevelCreateView.as_view(),
         name="market-level-create",
+    ),
+    path(
+        "market-levels/<int:pk>/",
+        MarketLevelDetailView.as_view(),
+        name="market-level-detail",
+    ),
+    path(
+        "market-levels/<int:pk>/update/",
+        MarketLevelUpdateView.as_view(),
+        name="market-level-update",
+    ),
+    path(
+        "market-levels/<int:pk>/delete/",
+        MarketLevelDeleteView.as_view(),
+        name="market-level-delete",
     ),
 
     # Timeframes
