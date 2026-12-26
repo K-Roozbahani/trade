@@ -114,13 +114,23 @@ USE_TZ = True
 
 
 # Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/6.1/howto/static-files/
-
-MEDIA_URL = "/media/"
-MEDIA_ROOT = BASE_DIR.parent / "media-root"
 
 STATIC_URL = "/static/"
-STATIC_ROOT = BASE_DIR.parent / "static-root"
+
+STATICFILES_DIRS = [
+    BASE_DIR / "static",
+]
+
+STATIC_ROOT = BASE_DIR.parent / "static_root"
+
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR.parent / "media_root"
+
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR.parent / "media_root"
+
+STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR.parent / "static_root"
 
 
 # Email

@@ -1,119 +1,266 @@
 
-<h1>مشاهدات بازار</h1>
+{% extends "base.html" %}
 
-<form method="get">
+{% block title %}Observations | Trading Research{% endblock %}
 
+{% block page_heading %}
+<div class="page-header">
     <div>
-        <label for="id_search">جست‌وجو</label>
-        {{ filter.form.search }}
+        <h1>Observations</h1>
+        <p class="text-muted">
+            Browse and manage your market observations.
+        </p>
     </div>
 
-    <div>
-        <label for="id_instrument">نماد معاملاتی</label>
-        {{ filter.form.instrument }}
-    </div>
-
-    <div>
-        <label for="id_market_session">سشن بازار</label>
-        {{ filter.form.market_session }}
-    </div>
-
-    <div>
-        <label for="id_market_condition">وضعیت بازار</label>
-        {{ filter.form.market_condition }}
-    </div>
-
-    <div>
-        <label for="id_tag">برچسب</label>
-        {{ filter.form.tag }}
-    </div>
-
-    <div>
-        <label for="id_date_from">از تاریخ</label>
-        {{ filter.form.date_from }}
-    </div>
-
-    <div>
-        <label for="id_date_to">تا تاریخ</label>
-        {{ filter.form.date_to }}
-    </div>
-
-    <button type="submit">اعمال فیلتر</button>
-
-    <a href="{% url 'market:observation-list' %}">
-        پاک کردن فیلترها
+    <a href="{% url 'market:observation-create' %}" class="btn btn-primary">
+        + New Observation
     </a>
+</div>
+{% endblock %}
 
-</form>
+{% block content %}
 
-<hr>
-
-{% for observation in observations %}
-
-    <article>
-        <h3>{{ observation.instrument.symbol }}</h3>
-
-        <p>زمان مشاهده: {{ observation.observed_at }}</p>
-
-        <p>قیمت: {{ observation.current_price }}</p>
-
-        <p>
-            وضعیت بازار:
-            {{ observation.get_market_condition_display }}
-        </p>
-
-        <p>
-            سشن:
-            {{ observation.get_market_session_display|default:"-" }}
-        </p>
-
-        <p>
-            برچسب‌ها:
-            {% for tag in observation.tags.all %}
-                {{ tag.name }}
-            {% empty %}
-                -
-            {% endfor %}
-        </p>
-    </article>
-
-{% empty %}
-
-    <p>هیچ مشاهده‌ای پیدا نشد.</p>
-
-{% endfor %}
-
-<hr>
-
-{% if is_paginated %}
-
-    <div class="pagination">
-
-        {% if page_obj.has_previous %}
-            <a href="?{% for key, value in filter.data.items %}{% if key != 'page' and value %}{{ key }}={{ value|urlencode }}&{% endif %}{% endfor %}page=1">
-                اولین
-            </a>
-
-            <a href="?{% for key, value in filter.data.items %}{% if key != 'page' and value %}{{ key }}={{ value|urlencode }}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}">
-                قبلی
-            </a>
-        {% endif %}
-
-        <span>
-            صفحه {{ page_obj.number }}
-            از {{ page_obj.paginator.num_pages }}
-        </span>
-
-        {% if page_obj.has_next %}
-            <a href="?{% for key, value in filter.data.items %}{% if key != 'page' and value %}{{ key }}={{ value|urlencode }}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}">
-                بعدی
-            </a>
-
-            <a href="?{% for key, value in filter.data.items %}{% if key != 'page' and value %}{{ key }}={{ value|urlencode }}&{% endif %}{% endfor %}page={{ page_obj.paginator.num_pages }}">
-                آخرین
-            </a>
-        {% endif %}
-
+<div class="card">
+    <div class="card-header">
+        <h2>Filters</h2>
     </div>
 
-{% endif %}
+    <form method="get" class="filter-form">
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label for="id_search">Search</label>
+                <input
+                    type="text"
+                    name="search"
+                    id="id_search"
+                    value="{{ filter.form.search.value|default:'' }}"
+                    placeholder="Symbol, instrument or note..."
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="id_instrument">Instrument</label>
+                <select name="instrument" id="id_instrument">
+                    <option value="">All instruments</option>
+                    {% for value, label in filter.form.instrument.field.choices %}
+                        <option
+                            value="{{ value }}"
+                            {% if filter.form.instrument.value|stringformat:"s" == value|stringformat:"s" %}selected{% endif %}
+                        >
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="id_market_session">Market Session</label>
+                <select name="market_session" id="id_market_session">
+                    <option value="">All sessions</option>
+                    {% for value, label in filter.form.market_session.field.choices %}
+                        <option
+                            value="{{ value }}"
+                            {% if filter.form.market_session.value == value %}selected{% endif %}
+                        >
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="id_market_condition">Market Condition</label>
+                <select name="market_condition" id="id_market_condition">
+                    <option value="">All conditions</option>
+                    {% for value, label in filter.form.market_condition.field.choices %}
+                        <option
+                            value="{{ value }}"
+                            {% if filter.form.market_condition.value == value %}selected{% endif %}
+                        >
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="id_tag">Tag ID</label>
+                <input
+                    type="number"
+                    name="tag"
+                    id="id_tag"
+                    value="{{ filter.form.tag.value|default:'' }}"
+                    placeholder="Tag ID"
+                    min="1"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="id_date_from">Date From</label>
+                <input
+                    type="date"
+                    name="date_from"
+                    id="id_date_from"
+                    value="{{ filter.form.date_from.value|date:'Y-m-d'|default:'' }}"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="id_date_to">Date To</label>
+                <input
+                    type="date"
+                    name="date_to"
+                    id="id_date_to"
+                    value="{{ filter.form.date_to.value|date:'Y-m-d'|default:'' }}"
+                >
+            </div>
+
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                Apply Filters
+            </button>
+
+            <a href="{% url 'market:observation-list' %}" class="btn btn-secondary">
+                Reset
+            </a>
+        </div>
+    </form>
+</div>
+
+
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h2>Market Observations</h2>
+            <span class="text-muted">
+                {{ page_obj.paginator.count }} observations found
+            </span>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Instrument</th>
+                    <th>Observed At</th>
+                    <th>Current Price</th>
+                    <th>Market Session</th>
+                    <th>Market Condition</th>
+                    <th>Tags</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for observation in observations %}
+                    <tr>
+                        <td>
+                            <strong>
+                                {{ observation.instrument.symbol }}
+                            </strong>
+                            {% if observation.instrument.name %}
+                                <div class="text-muted text-small">
+                                    {{ observation.instrument.name }}
+                                </div>
+                            {% endif %}
+                        </td>
+
+                        <td class="text-mono">
+                            {{ observation.observed_at|date:"Y-m-d H:i" }}
+                        </td>
+
+                        <td class="text-mono">
+                            {{ observation.current_price|default:"—" }}
+                        </td>
+
+                        <td>
+                            {{ observation.get_market_session_display|default:"—" }}
+                        </td>
+
+                        <td>
+                            {{ observation.get_market_condition_display|default:"—" }}
+                        </td>
+
+                        <td>
+                            <div class="tag-list">
+                                {% for tag in observation.tags.all %}
+                                    <span class="badge badge-neutral">
+                                        {{ tag.name }}
+                                    </span>
+                                {% empty %}
+                                    <span class="text-muted">—</span>
+                                {% endfor %}
+                            </div>
+                        </td>
+
+                        <td>
+                            <a
+                                href="{% url 'market:observation-detail' observation.pk %}"
+                                class="btn btn-sm btn-secondary"
+                            >
+                                View
+                            </a>
+                        </td>
+                    </tr>
+
+                {% empty %}
+                    <tr>
+                        <td colspan="7" class="empty-state">
+                            <div>
+                                <strong>No observations found.</strong>
+                                <p class="text-muted">
+                                    Try changing your filters or create a new observation.
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+
+    {% if is_paginated %}
+        <div class="pagination">
+
+            <div class="pagination-info">
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            </div>
+
+            <div class="pagination-links">
+
+                {% if page_obj.has_previous %}
+                    <a href="?{% if request.GET %}{{ request.GET.urlencode }}&{% endif %}page=1"
+                       class="btn btn-sm btn-secondary">
+                        First
+                    </a>
+
+                    <a href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value|urlencode }}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}"
+                       class="btn btn-sm btn-secondary">
+                        Previous
+                    </a>
+                {% endif %}
+
+                {% if page_obj.has_next %}
+                    <a href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value|urlencode }}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}"
+                       class="btn btn-sm btn-secondary">
+                        Next
+                    </a>
+
+                    <a href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value|urlencode }}&{% endif %}{% endfor %}page={{ page_obj.paginator.num_pages }}"
+                       class="btn btn-sm btn-secondary">
+                        Last
+                    </a>
+                {% endif %}
+
+            </div>
+        </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}
