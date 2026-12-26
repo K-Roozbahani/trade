@@ -1,0 +1,31 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Market Review Image</h1>
+
+<p>Observation: {{ observation }}</p>
+<p>Market Review: {{ market_review }}</p>
+
+{% if market_review_image.image %}
+    <img
+        src="{{ market_review_image.image.url }}"
+        alt="Market Review Image"
+        style="max-width: 100%; height: auto;"
+    >
+{% endif %}
+
+<p>Created at: {{ market_review_image.created_at }}</p>
+
+<a href="{% url 'market:market-review-image-update' observation.pk market_review.pk market_review_image.pk %}">
+    Update
+</a>
+
+<a href="{% url 'market:market-review-image-delete' observation.pk market_review.pk market_review_image.pk %}">
+    Delete
+</a>
+
+<a href="{% url 'market:observation-detail' observation.pk %}">
+    Back to Observation
+</a>
+{% endblock %}
