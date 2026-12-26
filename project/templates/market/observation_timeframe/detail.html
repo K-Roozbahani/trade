@@ -1,0 +1,72 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ observation_timeframe.timeframe.name }} | Trading Research{% endblock %}
+
+{% block breadcrumbs %}
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'market:observation-list' %}">Observations</a>
+    <span>/</span>
+    <a href="{% url 'market:observation-detail' observation.pk %}">
+        {{ observation.instrument.symbol }} -
+        {{ observation.observed_at|date:"Y-m-d H:i" }}
+    </a>
+    <span>/</span>
+    <span>{{ observation_timeframe.timeframe.name }}</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>{{ observation_timeframe.timeframe.name }}</h1>
+        <p>
+            Timeframe details for {{ observation.instrument.symbol }}.
+        </p>
+    </div>
+
+    <div class="page-header-actions">
+        <a
+            href="{% url 'market:observation-timeframe-update' observation.pk observation_timeframe.pk %}"
+            class="btn btn-primary"
+        >
+            Edit
+        </a>
+
+        <a
+            href="{% url 'market:observation-timeframe-delete' observation.pk observation_timeframe.pk %}"
+            class="btn btn-danger"
+        >
+            Delete
+        </a>
+    </div>
+</section>
+
+<section class="detail-section">
+    <dl>
+        <dt>Timeframe</dt>
+        <dd>{{ observation_timeframe.timeframe.name }}</dd>
+
+        <dt>Code</dt>
+        <dd>{{ observation_timeframe.timeframe.code }}</dd>
+
+        <dt>Direction</dt>
+        <dd>{{ observation_timeframe.get_direction_display }}</dd>
+
+        <dt>Created At</dt>
+        <dd>{{ observation_timeframe.created_at|date:"Y-m-d H:i" }}</dd>
+
+        <dt>Updated At</dt>
+        <dd>{{ observation_timeframe.updated_at|date:"Y-m-d H:i" }}</dd>
+    </dl>
+</section>
+
+<div class="form-actions">
+    <a
+        href="{% url 'market:observation-detail' observation.pk %}"
+        class="btn btn-secondary"
+    >
+        Back to Observation
+    </a>
+</div>
+{% endblock %}

@@ -1,6 +1,10 @@
+
 {% extends "base.html" %}
 
-{% block title %}Add Timeframe | Trading Research{% endblock %}
+{% block title %}
+    {% if is_update %}Update Timeframe{% else %}Add Timeframe{% endif %}
+    | Trading Research
+{% endblock %}
 
 {% block breadcrumbs %}
 <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -11,17 +15,27 @@
         {{ observation.observed_at|date:"Y-m-d H:i" }}
     </a>
     <span>/</span>
-    <span>Add Timeframe</span>
+    <span>
+        {% if is_update %}Update Timeframe{% else %}Add Timeframe{% endif %}
+    </span>
 </nav>
 {% endblock %}
 
 {% block content %}
 <section class="page-header">
     <div>
-        <h1>Add Timeframe</h1>
+        <h1>
+            {% if is_update %}Update Timeframe{% else %}Add Timeframe{% endif %}
+        </h1>
+
         <p>
-            Add a timeframe and define the market direction for
-            {{ observation.instrument.symbol }}.
+            {% if is_update %}
+                Update timeframe and market direction for
+                {{ observation.instrument.symbol }}.
+            {% else %}
+                Add a timeframe and define the market direction for
+                {{ observation.instrument.symbol }}.
+            {% endif %}
         </p>
     </div>
 </section>
@@ -63,7 +77,7 @@
 
         <div class="form-actions">
             <button type="submit" class="btn btn-primary">
-                Save Timeframe
+                {% if is_update %}Update Timeframe{% else %}Save Timeframe{% endif %}
             </button>
 
             <a

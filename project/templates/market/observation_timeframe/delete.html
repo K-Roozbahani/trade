@@ -1,0 +1,49 @@
+
+{% extends "base.html" %}
+
+{% block title %}Delete Timeframe | Trading Research{% endblock %}
+
+{% block breadcrumbs %}
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'market:observation-list' %}">Observations</a>
+    <span>/</span>
+    <a href="{% url 'market:observation-detail' observation.pk %}">
+        {{ observation.instrument.symbol }} -
+        {{ observation.observed_at|date:"Y-m-d H:i" }}
+    </a>
+    <span>/</span>
+    <span>Delete Timeframe</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>Delete Timeframe</h1>
+        <p>Confirm timeframe deletion.</p>
+    </div>
+</section>
+
+<section class="form-section">
+    <p>
+        Are you sure you want to delete the timeframe
+        <strong>{{ observation_timeframe.timeframe.name }}</strong>
+        from this observation?
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-danger">
+                Confirm Delete
+            </button>
+
+            <a href="{% url 'market:observation-detail' observation.pk %}"
+               class="btn btn-secondary">
+                Cancel
+            </a>
+        </div>
+    </form>
+</section>
+{% endblock %}
