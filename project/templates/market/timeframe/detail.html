@@ -1,0 +1,36 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ timeframe.name }} | Trading Research{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>{{ timeframe.name }}</h1>
+        <p>Timeframe details.</p>
+    </div>
+
+    <div>
+        <a href="{% url 'market:timeframe-update' timeframe.pk %}" class="btn btn-primary">Edit</a>
+        <a href="{% url 'market:timeframe-delete' timeframe.pk %}" class="btn btn-danger">Delete</a>
+    </div>
+</section>
+
+<section class="detail-section">
+    <dl>
+        <dt>Name</dt>
+        <dd>{{ timeframe.name }}</dd>
+
+        <dt>Code</dt>
+        <dd>{{ timeframe.code }}</dd>
+
+        <dt>Created At</dt>
+        <dd>{{ timeframe.created_at|date:"Y-m-d H:i" }}</dd>
+
+        <dt>Updated At</dt>
+        <dd>{{ timeframe.updated_at|date:"Y-m-d H:i" }}</dd>
+    </dl>
+</section>
+
+<a href="{% url 'market:timeframe-list' %}" class="btn btn-secondary">Back to Timeframes</a>
+{% endblock %}

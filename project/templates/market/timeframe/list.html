@@ -1,0 +1,62 @@
+
+{% extends "base.html" %}
+
+{% block title %}Timeframes | Trading Research{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>Timeframes</h1>
+        <p>Manage market timeframes.</p>
+    </div>
+
+    <a href="{% url 'market:timeframe-create' %}" class="btn btn-primary">
+        Add Timeframe
+    </a>
+</section>
+
+<section class="content-section">
+    {% if timeframes %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Code</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for timeframe in timeframes %}
+                    <tr>
+                        <td>{{ timeframe.name }}</td>
+                        <td>{{ timeframe.code }}</td>
+                        <td>
+                            <a href="{% url 'market:timeframe-detail' timeframe.pk %}">View</a>
+                            <a href="{% url 'market:timeframe-update' timeframe.pk %}">Edit</a>
+                            <a href="{% url 'market:timeframe-delete' timeframe.pk %}">Delete</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% if is_paginated %}
+            <nav class="pagination">
+                {% if page_obj.has_previous %}
+                    <a href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                {% endif %}
+
+                <span>
+                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                </span>
+
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}">Next</a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    {% else %}
+        <p>No timeframes have been created yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

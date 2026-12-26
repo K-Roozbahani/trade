@@ -1,0 +1,31 @@
+
+{% extends "base.html" %}
+
+{% block title %}Delete Timeframe | Trading Research{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>Delete Timeframe</h1>
+        <p>Confirm timeframe deletion.</p>
+    </div>
+</section>
+
+<section class="form-section">
+    <p>
+        Are you sure you want to delete the timeframe
+        <strong>{{ timeframe.name }} ({{ timeframe.code }})</strong>?
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-danger">Confirm Delete</button>
+            <a href="{% url 'market:timeframe-detail' timeframe.pk %}" class="btn btn-secondary">
+                Cancel
+            </a>
+        </div>
+    </form>
+</section>
+{% endblock %}
