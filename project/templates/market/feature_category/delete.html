@@ -1,0 +1,44 @@
+
+{% extends "base.html" %}
+
+{% block title %}Delete Feature Category | Trading Research{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Delete Feature Category</h1>
+        <p>Confirm category deletion.</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="delete-warning">
+        <h2>Are you sure?</h2>
+
+        <p>
+            You are about to delete this feature category:
+        </p>
+
+        <div class="delete-item">
+            <strong>{{ feature_category.name }}</strong>
+        </div>
+
+        <p class="text-muted">
+            This action cannot be undone.
+        </p>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-danger">
+                Confirm Delete
+            </button>
+
+            <a href="{% url 'market:feature-category-detail' feature_category.pk %}"
+               class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
