@@ -1,0 +1,81 @@
+
+{% extends "base.html" %}
+
+{% block title %}Market Review Details{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="page-header">
+        <h1>Market Review Details</h1>
+        <p>Observation: {{ observation }}</p>
+    </div>
+
+    <div class="detail-container">
+        <div class="detail-item">
+            <strong>Timeframe:</strong>
+            {% if market_review.observation_timeframe %}
+                {{ market_review.observation_timeframe.timeframe }}
+            {% else %}
+                -
+            {% endif %}
+        </div>
+
+        <div class="detail-item">
+            <strong>Reviewed At:</strong>
+            {{ market_review.reviewed_at }}
+        </div>
+
+        <div class="detail-item">
+            <strong>Start Price:</strong>
+            {{ market_review.start_price|default_if_none:"-" }}
+        </div>
+
+        <div class="detail-item">
+            <strong>End Price:</strong>
+            {{ market_review.end_price|default_if_none:"-" }}
+        </div>
+
+        <div class="detail-item">
+            <strong>Highest Price:</strong>
+            {{ market_review.highest_price|default_if_none:"-" }}
+        </div>
+
+        <div class="detail-item">
+            <strong>Lowest Price:</strong>
+            {{ market_review.lowest_price|default_if_none:"-" }}
+        </div>
+
+        <div class="detail-item">
+            <strong>Actual Direction:</strong>
+            {{ market_review.get_actual_direction_display }}
+        </div>
+
+        <div class="detail-item">
+            <strong>Created At:</strong>
+            {{ market_review.created_at }}
+        </div>
+
+        <div class="detail-item">
+            <strong>Updated At:</strong>
+            {{ market_review.updated_at }}
+        </div>
+    </div>
+
+    <div class="page-actions">
+        <a href="{% url 'market:market-review-update' observation.pk market_review.pk %}"
+           class="btn btn-primary">
+            Edit
+        </a>
+
+        <a href="{% url 'market:market-review-delete' observation.pk market_review.pk %}"
+           class="btn btn-danger">
+            Delete
+        </a>
+
+        <a href="{% url 'market:observation-detail' observation.pk %}"
+           class="btn btn-secondary">
+            Back
+        </a>
+    </div>
+</section>
+{% endblock %}

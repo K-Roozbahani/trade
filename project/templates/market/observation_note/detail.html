@@ -1,0 +1,54 @@
+
+{% extends "base.html" %}
+
+{% block title %}Observation Note Details{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="page-header">
+        <h1>Observation Note Details</h1>
+        <p>Observation: {{ observation }}</p>
+    </div>
+
+    <div class="detail-container">
+        <div class="detail-item">
+            <strong>Title:</strong>
+            {{ observation_note.title }}
+        </div>
+
+        <div class="detail-item">
+            <strong>Content:</strong>
+            <div class="note-content">
+                {{ observation_note.content|linebreaksbr }}
+            </div>
+        </div>
+
+        <div class="detail-item">
+            <strong>Created At:</strong>
+            {{ observation_note.created_at }}
+        </div>
+
+        <div class="detail-item">
+            <strong>Updated At:</strong>
+            {{ observation_note.updated_at }}
+        </div>
+    </div>
+
+    <div class="page-actions">
+        <a href="{% url 'market:observation-note-update' observation.pk observation_note.pk %}"
+           class="btn btn-primary">
+            Edit
+        </a>
+
+        <a href="{% url 'market:observation-note-delete' observation.pk observation_note.pk %}"
+           class="btn btn-danger">
+            Delete
+        </a>
+
+        <a href="{% url 'market:observation-detail' observation.pk %}"
+           class="btn btn-secondary">
+            Back
+        </a>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,34 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Observation Feature Image</h1>
+
+<p>Observation: {{ observation }}</p>
+<p>Timeframe: {{ observation_timeframe.timeframe }}</p>
+<p>Feature: {{ observation_feature.feature }}</p>
+
+{% if observation_feature_image.image %}
+    <img
+        src="{{ observation_feature_image.image.url }}"
+        alt="Observation Feature Image"
+        style="max-width: 100%; height: auto;"
+    >
+{% endif %}
+
+<p>
+    Created at: {{ observation_feature_image.created_at }}
+</p>
+
+<a href="{% url 'market:observation-feature-image-update' observation.pk observation_timeframe.pk observation_feature.pk observation_feature_image.pk %}">
+    Update
+</a>
+
+<a href="{% url 'market:observation-feature-image-delete' observation.pk observation_timeframe.pk observation_feature.pk observation_feature_image.pk %}">
+    Delete
+</a>
+
+<a href="{% url 'market:observation-detail' observation.pk %}">
+    Back to Observation
+</a>
+{% endblock %}

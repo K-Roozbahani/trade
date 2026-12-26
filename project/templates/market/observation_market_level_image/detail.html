@@ -1,0 +1,32 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Observation Market Level Image</h1>
+
+<p>Observation: {{ observation }}</p>
+<p>Timeframe: {{ observation_timeframe.timeframe }}</p>
+<p>Market Level: {{ observation_market_level.market_level }}</p>
+
+{% if observation_market_level_image.image %}
+    <img
+        src="{{ observation_market_level_image.image.url }}"
+        alt="Observation Market Level Image"
+        style="max-width: 100%; height: auto;"
+    >
+{% endif %}
+
+<p>Created at: {{ observation_market_level_image.created_at }}</p>
+
+<a href="{% url 'market:observation-market-level-image-update' observation.pk observation_timeframe.pk observation_market_level.pk observation_market_level_image.pk %}">
+    Update
+</a>
+
+<a href="{% url 'market:observation-market-level-image-delete' observation.pk observation_timeframe.pk observation_market_level.pk observation_market_level_image.pk %}">
+    Delete
+</a>
+
+<a href="{% url 'market:observation-detail' observation.pk %}">
+    Back to Observation
+</a>
+{% endblock %}

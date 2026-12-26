@@ -1,0 +1,88 @@
+
+{% extends "base.html" %}
+
+{% block title %}Scenario Details{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="page-header">
+        <h1>Scenario Details</h1>
+        <p>Observation: {{ observation }}</p>
+    </div>
+
+    <div class="detail-container">
+        <div class="detail-item">
+            <strong>Direction:</strong>
+            {{ scenario.get_direction_display }}
+        </div>
+
+        <div class="detail-item">
+            <strong>Price:</strong>
+            {{ scenario.price }}
+        </div>
+
+        <div class="detail-item">
+            <strong>Stop Loss:</strong>
+            {{ scenario.stop_loss|default_if_none:"-" }}
+        </div>
+
+        <div class="detail-item">
+            <strong>Take Profit:</strong>
+            {{ scenario.take_profit|default_if_none:"-" }}
+        </div>
+
+        <div class="detail-item">
+            <strong>Risk Reward:</strong>
+            {{ scenario.risk_reward|default_if_none:"-" }}
+        </div>
+
+        <div class="detail-item">
+            <strong>Result:</strong>
+            {% if scenario.result is None %}
+                Not Evaluated
+            {% elif scenario.result %}
+                Successful
+            {% else %}
+                Failed
+            {% endif %}
+        </div>
+
+        <div class="detail-item">
+            <strong>Real Scenario:</strong>
+            {{ scenario.real|yesno:"Yes,No" }}
+        </div>
+
+        <div class="detail-item">
+            <strong>Start Time:</strong>
+            {{ scenario.start_time|default_if_none:"-" }}
+        </div>
+
+        <div class="detail-item">
+            <strong>Created At:</strong>
+            {{ scenario.created_at }}
+        </div>
+
+        <div class="detail-item">
+            <strong>Updated At:</strong>
+            {{ scenario.updated_at }}
+        </div>
+    </div>
+
+    <div class="page-actions">
+        <a href="{% url 'market:scenario-update' observation.pk scenario.pk %}"
+           class="btn btn-primary">
+            Edit
+        </a>
+
+        <a href="{% url 'market:scenario-delete' observation.pk scenario.pk %}"
+           class="btn btn-danger">
+            Delete
+        </a>
+
+        <a href="{% url 'market:observation-detail' observation.pk %}"
+           class="btn btn-secondary">
+            Back
+        </a>
+    </div>
+</section>
+{% endblock %}

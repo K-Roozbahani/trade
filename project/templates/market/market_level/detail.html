@@ -1,0 +1,52 @@
+
+{% extends "base.html" %}
+
+{% block title %}Market Level Details{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="page-header">
+        <h1>Market Level Details</h1>
+
+        <p>
+            Observation: {{ observation }}
+            |
+            Timeframe: {{ observation_timeframe.timeframe }}
+        </p>
+    </div>
+
+    <div class="detail-container">
+        <div class="detail-item">
+            <strong>Market Level:</strong>
+            {{ observation_market_level.market_level }}
+        </div>
+
+        <div class="detail-item">
+            <strong>Created At:</strong>
+            {{ observation_market_level.created_at }}
+        </div>
+
+        <div class="detail-item">
+            <strong>Updated At:</strong>
+            {{ observation_market_level.updated_at }}
+        </div>
+    </div>
+
+    <div class="page-actions">
+        <a href="{% url 'market:observation-market-level-update' observation.pk observation_timeframe.pk observation_market_level.pk %}"
+           class="btn btn-primary">
+            Edit
+        </a>
+
+        <a href="{% url 'market:observation-market-level-delete' observation.pk observation_timeframe.pk observation_market_level.pk %}"
+           class="btn btn-danger">
+            Delete
+        </a>
+
+        <a href="{% url 'market:observation-detail' observation.pk %}"
+           class="btn btn-secondary">
+            Back
+        </a>
+    </div>
+</section>
+{% endblock %}

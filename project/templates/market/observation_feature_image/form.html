@@ -1,0 +1,29 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<h1>
+    {% if is_update %}
+        Update Observation Feature Image
+    {% else %}
+        Add Observation Feature Image
+    {% endif %}
+</h1>
+
+<p>Observation: {{ observation }}</p>
+<p>Timeframe: {{ observation_timeframe.timeframe }}</p>
+<p>Feature: {{ observation_feature.feature }}</p>
+
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+
+    <button type="submit">
+        {% if is_update %}Update{% else %}Create{% endif %}
+    </button>
+</form>
+
+<a href="{% url 'market:observation-detail' observation.pk %}">
+    Cancel
+</a>
+{% endblock %}

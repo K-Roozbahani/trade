@@ -1,0 +1,50 @@
+
+{% extends "base.html" %}
+
+{% block title %}Observation Image Details{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="page-header">
+        <h1>Observation Image Details</h1>
+        <p>Observation: {{ observation }}</p>
+    </div>
+
+    <div class="detail-container">
+        <div class="detail-item">
+            <strong>Image:</strong>
+            <div>
+                <a href="{{ observation_image.image.url }}" target="_blank">
+                    <img
+                        src="{{ observation_image.image.url }}"
+                        alt="Observation image"
+                        class="detail-image"
+                    >
+                </a>
+            </div>
+        </div>
+
+        <div class="detail-item">
+            <strong>Created At:</strong>
+            {{ observation_image.created_at }}
+        </div>
+    </div>
+
+    <div class="page-actions">
+        <a href="{% url 'market:observation-image-update' observation.pk observation_image.pk %}"
+           class="btn btn-primary">
+            Edit
+        </a>
+
+        <a href="{% url 'market:observation-image-delete' observation.pk observation_image.pk %}"
+           class="btn btn-danger">
+            Delete
+        </a>
+
+        <a href="{% url 'market:observation-detail' observation.pk %}"
+           class="btn btn-secondary">
+            Back
+        </a>
+    </div>
+</section>
+{% endblock %}

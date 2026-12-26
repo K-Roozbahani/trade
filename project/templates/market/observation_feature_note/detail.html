@@ -1,0 +1,31 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Observation Feature Note</h1>
+
+<p>Observation: {{ observation }}</p>
+<p>Timeframe: {{ observation_timeframe.timeframe }}</p>
+<p>Feature: {{ observation_feature.feature }}</p>
+
+<h3>{{ observation_feature_note.title }}</h3>
+
+<div>
+    {{ observation_feature_note.content|linebreaksbr }}
+</div>
+
+<p>Created at: {{ observation_feature_note.created_at }}</p>
+<p>Updated at: {{ observation_feature_note.updated_at }}</p>
+
+<a href="{% url 'market:observation-feature-note-update' observation.pk observation_timeframe.pk observation_feature.pk observation_feature_note.pk %}">
+    Update
+</a>
+
+<a href="{% url 'market:observation-feature-note-delete' observation.pk observation_timeframe.pk observation_feature.pk observation_feature_note.pk %}">
+    Delete
+</a>
+
+<a href="{% url 'market:observation-detail' observation.pk %}">
+    Back to Observation
+</a>
+{% endblock %}

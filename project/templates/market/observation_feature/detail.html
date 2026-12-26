@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Feature Details{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="page-header">
+        <h1>Feature Details</h1>
+        <p>
+            Observation: {{ observation }}
+            |
+            Timeframe: {{ observation_timeframe.timeframe }}
+        </p>
+    </div>
+
+    <div class="detail-container">
+        <div class="detail-item">
+            <strong>Feature:</strong>
+            {{ observation_feature.feature }}
+        </div>
+
+        <div class="detail-item">
+            <strong>Number Value:</strong>
+            {{ observation_feature.value_number|default_if_none:"-" }}
+        </div>
+
+        <div class="detail-item">
+            <strong>Boolean Value:</strong>
+            {{ observation_feature.value_boolean|default_if_none:"-" }}
+        </div>
+
+        <div class="detail-item">
+            <strong>Choice Value:</strong>
+            {{ observation_feature.value_choice|default_if_none:"-" }}
+        </div>
+
+        <div class="detail-item">
+            <strong>Text Value:</strong>
+            {{ observation_feature.value_text|default_if_none:"-" }}
+        </div>
+
+        <div class="detail-item">
+            <strong>Created At:</strong>
+            {{ observation_feature.created_at }}
+        </div>
+
+        <div class="detail-item">
+            <strong>Updated At:</strong>
+            {{ observation_feature.updated_at }}
+        </div>
+    </div>
+
+    <div class="page-actions">
+        <a href="{% url 'market:observation-feature-update' observation.pk observation_timeframe.pk observation_feature.pk %}"
+           class="btn btn-primary">
+            Edit
+        </a>
+
+        <a href="{% url 'market:observation-feature-delete' observation.pk observation_timeframe.pk observation_feature.pk %}"
+           class="btn btn-danger">
+            Delete
+        </a>
+
+        <a href="{% url 'market:observation-detail' observation.pk %}"
+           class="btn btn-secondary">
+            Back
+        </a>
+    </div>
+</section>
+{% endblock %}
