@@ -1,0 +1,31 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Scenario Image</h1>
+
+<p>Observation: {{ observation }}</p>
+<p>Scenario: {{ scenario }}</p>
+
+{% if scenario_image.image %}
+    <img
+        src="{{ scenario_image.image.url }}"
+        alt="Scenario Image"
+        style="max-width: 100%; height: auto;"
+    >
+{% endif %}
+
+<p>Created at: {{ scenario_image.created_at }}</p>
+
+<a href="{% url 'market:scenario-image-update' observation.pk scenario.pk scenario_image.pk %}">
+    Update
+</a>
+
+<a href="{% url 'market:scenario-image-delete' observation.pk scenario.pk scenario_image.pk %}">
+    Delete
+</a>
+
+<a href="{% url 'market:observation-detail' observation.pk %}">
+    Back to Observation
+</a>
+{% endblock %}
