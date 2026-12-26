@@ -1,0 +1,48 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ instrument.symbol }} | Trading Research{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>{{ instrument.symbol }}</h1>
+        <p>{{ instrument.name }}</p>
+    </div>
+
+    <div>
+        <a href="{% url 'market:instrument-update' instrument.pk %}" class="btn btn-primary">Edit</a>
+        <a href="{% url 'market:instrument-delete' instrument.pk %}" class="btn btn-danger">Delete</a>
+    </div>
+</section>
+
+<section class="detail-section">
+    <dl>
+        <dt>Symbol</dt>
+        <dd>{{ instrument.symbol }}</dd>
+
+        <dt>Name</dt>
+        <dd>{{ instrument.name }}</dd>
+
+        <dt>Asset Class</dt>
+        <dd>{{ instrument.get_asset_class_display }}</dd>
+
+        <dt>Market</dt>
+        <dd>{{ instrument.market }}</dd>
+
+        <dt>Base Currency</dt>
+        <dd>{{ instrument.base_currency|default:"—" }}</dd>
+
+        <dt>Quote Currency</dt>
+        <dd>{{ instrument.quote_currency|default:"—" }}</dd>
+
+        <dt>Created At</dt>
+        <dd>{{ instrument.created_at|date:"Y-m-d H:i" }}</dd>
+
+        <dt>Updated At</dt>
+        <dd>{{ instrument.updated_at|date:"Y-m-d H:i" }}</dd>
+    </dl>
+</section>
+
+<a href="{% url 'market:instrument-list' %}" class="btn btn-secondary">Back to Instruments</a>
+{% endblock %}

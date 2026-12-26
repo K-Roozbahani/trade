@@ -1,0 +1,31 @@
+
+{% extends "base.html" %}
+
+{% block title %}Delete Instrument | Trading Research{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>Delete Instrument</h1>
+        <p>Confirm instrument deletion.</p>
+    </div>
+</section>
+
+<section class="form-section">
+    <p>
+        Are you sure you want to delete
+        <strong>{{ instrument.symbol }} - {{ instrument.name }}</strong>?
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-danger">Confirm Delete</button>
+            <a href="{% url 'market:instrument-detail' instrument.pk %}" class="btn btn-secondary">
+                Cancel
+            </a>
+        </div>
+    </form>
+</section>
+{% endblock %}

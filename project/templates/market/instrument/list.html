@@ -1,0 +1,70 @@
+
+{% extends "base.html" %}
+
+{% block title %}Instruments | Trading Research{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>Instruments</h1>
+        <p>Manage market instruments.</p>
+    </div>
+
+    <a href="{% url 'market:instrument-create' %}" class="btn btn-primary">
+        Add Instrument
+    </a>
+</section>
+
+<section class="content-section">
+    {% if instruments %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Symbol</th>
+                    <th>Name</th>
+                    <th>Asset Class</th>
+                    <th>Market</th>
+                    <th>Base Currency</th>
+                    <th>Quote Currency</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for instrument in instruments %}
+                    <tr>
+                        <td>{{ instrument.symbol }}</td>
+                        <td>{{ instrument.name }}</td>
+                        <td>{{ instrument.get_asset_class_display }}</td>
+                        <td>{{ instrument.market }}</td>
+                        <td>{{ instrument.base_currency|default:"—" }}</td>
+                        <td>{{ instrument.quote_currency|default:"—" }}</td>
+                        <td>
+                            <a href="{% url 'market:instrument-detail' instrument.pk %}">View</a>
+                            <a href="{% url 'market:instrument-update' instrument.pk %}">Edit</a>
+                            <a href="{% url 'market:instrument-delete' instrument.pk %}">Delete</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% if is_paginated %}
+            <nav class="pagination">
+                {% if page_obj.has_previous %}
+                    <a href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                {% endif %}
+
+                <span>
+                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                </span>
+
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}">Next</a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    {% else %}
+        <p>No instruments have been created yet.</p>
+    {% endif %}
+</section>
+{% endblock %}
