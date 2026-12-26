@@ -1,0 +1,31 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Observation Market Level Note</h1>
+
+<p>Observation: {{ observation }}</p>
+<p>Timeframe: {{ observation_timeframe.timeframe }}</p>
+<p>Market Level: {{ observation_market_level.market_level }}</p>
+
+<h3>{{ observation_market_level_note.title }}</h3>
+
+<div>
+    {{ observation_market_level_note.content|linebreaksbr }}
+</div>
+
+<p>Created at: {{ observation_market_level_note.created_at }}</p>
+<p>Updated at: {{ observation_market_level_note.updated_at }}</p>
+
+<a href="{% url 'market:observation-market-level-note-update' observation.pk observation_timeframe.pk observation_market_level.pk observation_market_level_note.pk %}">
+    Update
+</a>
+
+<a href="{% url 'market:observation-market-level-note-delete' observation.pk observation_timeframe.pk observation_market_level.pk observation_market_level_note.pk %}">
+    Delete
+</a>
+
+<a href="{% url 'market:observation-detail' observation.pk %}">
+    Back to Observation
+</a>
+{% endblock %}

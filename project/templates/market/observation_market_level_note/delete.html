@@ -1,0 +1,23 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Delete Observation Market Level Note</h1>
+
+<p>Are you sure you want to delete this note?</p>
+
+<h3>{{ object.title }}</h3>
+
+<div>
+    {{ object.content|linebreaksbr }}
+</div>
+
+<form method="post">
+    {% csrf_token %}
+    <button type="submit">Confirm Delete</button>
+</form>
+
+<a href="{% url 'market:observation-detail' observation.pk %}">
+    Cancel
+</a>
+{% endblock %}
