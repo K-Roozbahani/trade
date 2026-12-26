@@ -1,30 +1,77 @@
 
-<h1>ایجاد مشاهده جدید</h1>
+{% extends "base.html" %}
 
-<form method="post">
-    {% csrf_token %}
+{% block title %}Create Observation | Trading Research{% endblock %}
 
-    {{ form.non_field_errors }}
+{% block page_heading %}
+    Create Observation
+{% endblock %}
 
-    {% for field in form %}
-        <div>
-            <label for="{{ field.id_for_label }}">
-                {{ field.label }}
-            </label>
+{% block content %}
 
-            {{ field }}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">New Observation</h1>
+        <p class="text-muted">
+            Record a new market observation for your research.
+        </p>
+    </div>
+</div>
 
-            {% if field.help_text %}
-                <small>{{ field.help_text }}</small>
-            {% endif %}
+<div class="card">
+    <div class="card-header">
+        <h2>Observation Details</h2>
+    </div>
 
-            {{ field.errors }}
+    <form method="post" class="observation-form">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="form-errors">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class="form-grid">
+
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                        {% if field.field.required %}
+                            <span class="required">*</span>
+                        {% endif %}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small class="form-help">
+                            {{ field.help_text }}
+                        </small>
+                    {% endif %}
+
+                    {% if field.errors %}
+                        <div class="field-errors">
+                            {{ field.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
         </div>
-    {% endfor %}
 
-    <button type="submit">ذخیره مشاهده</button>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                Save Observation
+            </button>
 
-    <a href="{% url 'market:observation-list' %}">
-        انصراف
-    </a>
-</form>
+            <a href="{% url 'market:observation-list' %}"
+               class="btn btn-secondary">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

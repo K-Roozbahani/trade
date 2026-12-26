@@ -47,13 +47,34 @@ from market.views.feature_definition_note import (
 from market.views.feature_category import FeatureCategoryCreateView
 from market.views.feature_definition import FeatureDefinitionCreateView
 from market.views.market_level import MarketLevelCreateView
-from market.views.timeframe import TimeframeCreateView
-from market.views.instrument import InstrumentCreateView
+
+from market.views.timeframe import (
+    TimeframeCreateView,
+    TimeframeDeleteView,
+    TimeframeDetailView,
+    TimeframeListView,
+    TimeframeUpdateView,
+)
+from market.views.instrument import (
+    InstrumentCreateView,
+    InstrumentDeleteView,
+    InstrumentDetailView,
+    InstrumentListView,
+    InstrumentUpdateView,
+)
+from market.views.tag import (
+    TagCreateView,
+    TagDeleteView,
+    TagDetailView,
+    TagListView,
+    TagUpdateView,
+)
 
 
 app_name = "market"
 
 urlpatterns = [
+    # Observations
     path(
         "observations/",
         ObservationListView.as_view(),
@@ -79,21 +100,29 @@ urlpatterns = [
         ObservationDeleteView.as_view(),
         name="observation-delete",
     ),
+
+    # Observation Timeframes
     path(
         "observations/<int:observation_id>/timeframes/create/",
         ObservationTimeframeCreateView.as_view(),
         name="observation-timeframe-create",
     ),
+
+    # Observation Features
     path(
         "observations/<int:observation_id>/timeframes/<int:timeframe_id>/features/create/",
         ObservationFeatureCreateView.as_view(),
         name="observation-feature-create",
     ),
+
+    # Observation Market Levels
     path(
         "observations/<int:observation_id>/timeframes/<int:timeframe_id>/market-levels/create/",
         ObservationMarketLevelCreateView.as_view(),
         name="observation-market-level-create",
     ),
+
+    # Scenarios
     path(
         "observations/<int:observation_id>/scenarios/create/",
         ScenarioCreateView.as_view(),
@@ -104,6 +133,8 @@ urlpatterns = [
         MarketReviewCreateView.as_view(),
         name="market-review-create",
     ),
+
+    # Observation Images and Notes
     path(
         "observations/<int:observation_id>/images/create/",
         ObservationImageCreateView.as_view(),
@@ -114,6 +145,8 @@ urlpatterns = [
         ObservationNoteCreateView.as_view(),
         name="observation-note-create",
     ),
+
+    # Timeframe Images and Notes
     path(
         "observations/<int:observation_id>/timeframes/<int:timeframe_id>/images/create/",
         ObservationTimeframeImageCreateView.as_view(),
@@ -123,7 +156,10 @@ urlpatterns = [
         "observations/<int:observation_id>/timeframes/<int:timeframe_id>/notes/create/",
         ObservationTimeframeNoteCreateView.as_view(),
         name="observation-timeframe-note-create",
-    ),path(
+    ),
+
+    # Feature Images and Notes
+    path(
         "observations/<int:observation_id>/timeframes/<int:timeframe_id>/features/<int:feature_id>/images/create/",
         ObservationFeatureImageCreateView.as_view(),
         name="observation-feature-image-create",
@@ -133,6 +169,8 @@ urlpatterns = [
         ObservationFeatureNoteCreateView.as_view(),
         name="observation-feature-note-create",
     ),
+
+    # Market Level Images and Notes
     path(
         "observations/<int:observation_id>/timeframes/<int:timeframe_id>/market-levels/<int:market_level_id>/images/create/",
         ObservationMarketLevelImageCreateView.as_view(),
@@ -143,6 +181,8 @@ urlpatterns = [
         ObservationMarketLevelNoteCreateView.as_view(),
         name="observation-market-level-note-create",
     ),
+
+    # Scenario Images and Notes
     path(
         "observations/<int:observation_id>/scenarios/<int:scenario_id>/images/create/",
         ScenarioImageCreateView.as_view(),
@@ -153,6 +193,8 @@ urlpatterns = [
         ScenarioNoteCreateView.as_view(),
         name="scenario-note-create",
     ),
+
+    # Review Images and Notes
     path(
         "observations/<int:observation_id>/reviews/<int:review_id>/images/create/",
         MarketReviewImageCreateView.as_view(),
@@ -163,11 +205,15 @@ urlpatterns = [
         MarketReviewNoteCreateView.as_view(),
         name="market-review-note-create",
     ),
+
+    # Observation Tags
     path(
         "observations/<int:observation_id>/tags/create/",
         ObservationTagCreateView.as_view(),
         name="observation-tag-create",
     ),
+
+    # Feature Definition Tags and Notes
     path(
         "feature-definitions/<int:feature_definition_id>/tags/create/",
         FeatureDefinitionTagCreateView.as_view(),
@@ -178,20 +224,33 @@ urlpatterns = [
         FeatureDefinitionNoteCreateView.as_view(),
         name="feature-definition-note-create",
     ),
+
+    # Feature Categories
     path(
         "feature-categories/create/",
         FeatureCategoryCreateView.as_view(),
         name="feature-category-create",
     ),
+
+    # Feature Definitions
     path(
         "feature-definitions/create/",
         FeatureDefinitionCreateView.as_view(),
         name="feature-definition-create",
     ),
+
+    # Market Levels
     path(
         "market-levels/create/",
         MarketLevelCreateView.as_view(),
         name="market-level-create",
+    ),
+
+    # Timeframes
+    path(
+        "timeframes/",
+        TimeframeListView.as_view(),
+        name="timeframe-list",
     ),
     path(
         "timeframes/create/",
@@ -199,8 +258,72 @@ urlpatterns = [
         name="timeframe-create",
     ),
     path(
+        "timeframes/<int:pk>/",
+        TimeframeDetailView.as_view(),
+        name="timeframe-detail",
+    ),
+    path(
+        "timeframes/<int:pk>/update/",
+        TimeframeUpdateView.as_view(),
+        name="timeframe-update",
+    ),
+    path(
+        "timeframes/<int:pk>/delete/",
+        TimeframeDeleteView.as_view(),
+        name="timeframe-delete",
+    ),
+
+    # Instruments
+    path(
+        "instruments/",
+        InstrumentListView.as_view(),
+        name="instrument-list",
+    ),
+    path(
         "instruments/create/",
         InstrumentCreateView.as_view(),
         name="instrument-create",
+    ),
+    path(
+        "instruments/<int:pk>/",
+        InstrumentDetailView.as_view(),
+        name="instrument-detail",
+    ),
+    path(
+        "instruments/<int:pk>/update/",
+        InstrumentUpdateView.as_view(),
+        name="instrument-update",
+    ),
+    path(
+        "instruments/<int:pk>/delete/",
+        InstrumentDeleteView.as_view(),
+        name="instrument-delete",
+    ),
+
+    # Tags
+    path(
+        "tags/",
+        TagListView.as_view(),
+        name="tag-list",
+    ),
+    path(
+        "tags/create/",
+        TagCreateView.as_view(),
+        name="tag-create",
+    ),
+    path(
+        "tags/<int:pk>/",
+        TagDetailView.as_view(),
+        name="tag-detail",
+    ),
+    path(
+        "tags/<int:pk>/update/",
+        TagUpdateView.as_view(),
+        name="tag-update",
+    ),
+    path(
+        "tags/<int:pk>/delete/",
+        TagDeleteView.as_view(),
+        name="tag-delete",
     ),
 ]

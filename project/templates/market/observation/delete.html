@@ -1,30 +1,71 @@
 
-<h1>حذف مشاهده بازار</h1>
+{% extends "base.html" %}
 
-<p>
-    آیا از حذف این مشاهده اطمینان داری؟
-</p>
+{% block title %}Delete Observation | Trading Research{% endblock %}
 
-<div>
-    <p>
-        نماد: {{ observation.instrument.symbol }}
-    </p>
+{% block page_heading %}
+    Delete Observation
+{% endblock %}
 
-    <p>
-        زمان مشاهده: {{ observation.observed_at }}
-    </p>
+{% block content %}
 
-    <p>
-        قیمت: {{ observation.current_price }}
-    </p>
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Delete Observation</h1>
+        <p class="text-muted">
+            Confirm deletion of this market observation.
+        </p>
+    </div>
 </div>
 
-<form method="post">
-    {% csrf_token %}
+<div class="card delete-card">
+    <div class="delete-warning">
+        <div class="delete-warning-icon">!</div>
 
-    <button type="submit">تأیید حذف</button>
+        <div>
+            <h2>Are you sure?</h2>
+            <p>
+                You are about to delete this observation.
+                This action cannot be undone.
+            </p>
+        </div>
+    </div>
 
-    <a href="{% url 'market:observation-detail' observation.pk %}">
-        انصراف
-    </a>
-</form>
+    <div class="delete-summary">
+        <div class="detail-item">
+            <span class="detail-label">Instrument</span>
+            <span class="detail-value">
+                {{ observation.instrument.symbol }}
+            </span>
+        </div>
+
+        <div class="detail-item">
+            <span class="detail-label">Observed At</span>
+            <span class="detail-value text-mono">
+                {{ observation.observed_at|date:"Y-m-d H:i" }}
+            </span>
+        </div>
+
+        <div class="detail-item">
+            <span class="detail-label">Current Price</span>
+            <span class="detail-value text-mono">
+                {{ observation.current_price }}
+            </span>
+        </div>
+    </div>
+
+    <form method="post" class="delete-actions">
+        {% csrf_token %}
+
+        <button type="submit" class="btn btn-danger">
+            Delete Observation
+        </button>
+
+        <a href="{% url 'market:observation-detail' observation.pk %}"
+           class="btn btn-secondary">
+            Cancel
+        </a>
+    </form>
+</div>
+
+{% endblock %}
