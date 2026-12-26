@@ -1,0 +1,42 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ tag.name }} | Trading Research{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>{{ tag.name }}</h1>
+        <p>Tag details.</p>
+    </div>
+
+    <div>
+        <a href="{% url 'market:tag-update' tag.pk %}" class="btn btn-primary">Edit</a>
+        <a href="{% url 'market:tag-delete' tag.pk %}" class="btn btn-danger">Delete</a>
+    </div>
+</section>
+
+<section class="detail-section">
+    <dl>
+        <dt>Name</dt>
+        <dd>{{ tag.name }}</dd>
+
+        <dt>Slug</dt>
+        <dd>{{ tag.slug }}</dd>
+
+        <dt>Description</dt>
+        <dd>{{ tag.description|default:"—"|linebreaksbr }}</dd>
+
+        <dt>Color</dt>
+        <dd>{{ tag.color|default:"—" }}</dd>
+
+        <dt>Created At</dt>
+        <dd>{{ tag.created_at|date:"Y-m-d H:i" }}</dd>
+
+        <dt>Updated At</dt>
+        <dd>{{ tag.updated_at|date:"Y-m-d H:i" }}</dd>
+    </dl>
+</section>
+
+<a href="{% url 'market:tag-list' %}" class="btn btn-secondary">Back to Tags</a>
+{% endblock %}
