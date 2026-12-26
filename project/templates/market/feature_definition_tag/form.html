@@ -1,0 +1,19 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Add Tag to Feature Definition</h1>
+
+<p>Feature Definition: {{ feature_definition }}</p>
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+
+    <button type="submit">Add Tag</button>
+</form>
+
+<a href="{% url 'market:feature-definition-detail' feature_definition.pk %}">
+    Cancel
+</a>
+{% endblock %}

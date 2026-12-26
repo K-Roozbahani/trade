@@ -1,19 +1,21 @@
+
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.views.generic import CreateView
 
 from market.forms import FeatureDefinitionTagCreateForm
-from market.models import FeatureDefinition
+from market.models import FeatureDefinition, FeatureDefinitionTag
 
 
 class FeatureDefinitionTagCreateView(CreateView):
+    model = FeatureDefinitionTag
     form_class = FeatureDefinitionTagCreateForm
-    template_name = "market/feature_definition_tag/create.html"
+    template_name = "market/feature_definition_tag/form.html"
 
     def dispatch(self, request, *args, **kwargs):
         self.feature_definition = get_object_or_404(
             FeatureDefinition,
-            pk=self.kwargs["feature_definition_id"],
+            pk=kwargs["feature_definition_id"],
         )
         return super().dispatch(request, *args, **kwargs)
 
@@ -28,5 +30,6 @@ class FeatureDefinitionTagCreateView(CreateView):
 
     def get_success_url(self):
         return reverse(
-            "market:feature-definition-list",
+            "market:feature-definition-detail",
+            kwargs={"pk": self.feature_definition.pk},
         )
