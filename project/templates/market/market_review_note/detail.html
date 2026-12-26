@@ -1,0 +1,30 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Market Review Note</h1>
+
+<p>Observation: {{ observation }}</p>
+<p>Market Review: {{ market_review }}</p>
+
+<h3>{{ market_review_note.title }}</h3>
+
+<div>
+    {{ market_review_note.content|linebreaksbr }}
+</div>
+
+<p>Created at: {{ market_review_note.created_at }}</p>
+<p>Updated at: {{ market_review_note.updated_at }}</p>
+
+<a href="{% url 'market:market-review-note-update' observation.pk market_review.pk market_review_note.pk %}">
+    Update
+</a>
+
+<a href="{% url 'market:market-review-note-delete' observation.pk market_review.pk market_review_note.pk %}">
+    Delete
+</a>
+
+<a href="{% url 'market:observation-detail' observation.pk %}">
+    Back to Observation
+</a>
+{% endblock %}
