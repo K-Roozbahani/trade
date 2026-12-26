@@ -8,39 +8,37 @@ from django.views.generic import (
     UpdateView,
 )
 
-from market.forms import MarketReviewImageCreateForm
-from market.models import MarketReview, MarketReviewImage, Observation
+from market.forms import MarketReviewCreateForm
+from market.models import MarketReview, Observation
 
 
-class MarketReviewImageBaseView:
+class MarketReviewCreateView(CreateView):
+    form_class = MarketReviewCreateForm
+    template_name = "market/market_review/form.html"
+
     def dispatch(self, request, *args, **kwargs):
         self.observation = get_object_or_404(
             Observation,
-            pk=kwargs["observation_id"],
+            pk=self.kwargs["observation_id"],
         )
-
-        self.market_review = get_object_or_404(
-            MarketReview.objects.select_related(
-                "observation",
-                "observation_timeframe__timeframe",
-            ),
-            pk=kwargs["market_review_id"],
-            observation=self.observation,
-        )
-
         return super().dispatch(request, *args, **kwargs)
 
-    def get_queryset(self):
-        return MarketReviewImage.objects.filter(
-            market_review=self.market_review,
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        form.fields["observation_timeframe"].queryset = (
+            form.fields["observation_timeframe"].queryset.filter(
+                observation=self.observation,
+            )
         )
+        return form
+
+    def form_valid(self, form):
+        form.instance.observation = self.observation
+        return super().form_valid(form)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context.update({
-            "observation": self.observation,
-            "market_review": self.market_review,
-        })
+        context["observation"] = self.observation
         return context
 
     def get_success_url(self):
@@ -50,50 +48,96 @@ class MarketReviewImageBaseView:
         )
 
 
-class MarketReviewImageCreateView(
-    MarketReviewImageBaseView,
-    CreateView,
-):
-    model = MarketReviewImage
-    form_class = MarketReviewImageCreateForm
-    template_name = "market/market_review_image/form.html"
+class MarketReviewUpdateView(UpdateView):
+    model = MarketReview
+    form_class = MarketReviewCreateForm
+    template_name = "market/market_review/form.html"
+    context_object_name = "market_review"
 
-    def form_valid(self, form):
-        form.instance.market_review = self.market_review
-        return super().form_valid(form)
+    def dispatch(self, request, *args, **kwargs):
+        self.observation = get_object_or_404(
+            Observation,
+            pk=self.kwargs["observation_id"],
+        )
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_queryset(self):
+        return MarketReview.objects.filter(
+            observation=self.observation,
+        ).select_related("observation_timeframe")
+
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        form.fields["observation_timeframe"].queryset = (
+            form.fields["observation_timeframe"].queryset.filter(
+                observation=self.observation,
+            )
+        )
+        return form
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["is_update"] = False
-        return context
-
-
-class MarketReviewImageUpdateView(
-    MarketReviewImageBaseView,
-    UpdateView,
-):
-    model = MarketReviewImage
-    form_class = MarketReviewImageCreateForm
-    template_name = "market/market_review_image/form.html"
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
+        context["observation"] = self.observation
         context["is_update"] = True
         return context
 
-
-class MarketReviewImageDetailView(
-    MarketReviewImageBaseView,
-    DetailView,
-):
-    model = MarketReviewImage
-    template_name = "market/market_review_image/detail.html"
-    context_object_name = "market_review_image"
+    def get_success_url(self):
+        return reverse(
+            "market:observation-detail",
+            kwargs={"pk": self.observation.pk},
+        )
 
 
-class MarketReviewImageDeleteView(
-    MarketReviewImageBaseView,
-    DeleteView,
-):
-    model = MarketReviewImage
-    template_name = "market/market_review_image/delete.html"
+class MarketReviewDetailView(DetailView):
+    model = MarketReview
+    template_name = "market/market_review/detail.html"
+    context_object_name = "market_review"
+
+    def dispatch(self, request, *args, **kwargs):
+        self.observation = get_object_or_404(
+            Observation,
+            pk=self.kwargs["observation_id"],
+        )
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_queryset(self):
+        return MarketReview.objects.filter(
+            observation=self.observation,
+        ).select_related(
+            "observation_timeframe",
+            "observation_timeframe__timeframe",
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["observation"] = self.observation
+        return context
+
+
+class MarketReviewDeleteView(DeleteView):
+    model = MarketReview
+    template_name = "market/market_review/delete.html"
+    context_object_name = "market_review"
+
+    def dispatch(self, request, *args, **kwargs):
+        self.observation = get_object_or_404(
+            Observation,
+            pk=self.kwargs["observation_id"],
+        )
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_queryset(self):
+        return MarketReview.objects.filter(
+            observation=self.observation,
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["observation"] = self.observation
+        return context
+
+    def get_success_url(self):
+        return reverse(
+            "market:observation-detail",
+            kwargs={"pk": self.observation.pk},
+        )

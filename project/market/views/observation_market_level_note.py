@@ -8,38 +8,44 @@ from django.views.generic import (
     UpdateView,
 )
 
-from market.forms import MarketReviewNoteCreateForm
-from market.models import MarketReview, MarketReviewNote, Observation
+from market.forms import ObservationMarketLevelNoteCreateForm
+from market.models import (
+    ObservationMarketLevel,
+    ObservationMarketLevelNote,
+)
 
 
-class MarketReviewNoteBaseView:
+class ObservationMarketLevelNoteBaseView:
     def dispatch(self, request, *args, **kwargs):
-        self.observation = get_object_or_404(
-            Observation,
-            pk=kwargs["observation_id"],
+        self.observation_market_level = get_object_or_404(
+            ObservationMarketLevel.objects.select_related(
+                "observation_timeframe__observation",
+                "observation_timeframe__timeframe",
+                "market_level",
+            ),
+            pk=kwargs["market_level_id"],
+            observation_timeframe_id=kwargs["timeframe_id"],
+            observation_timeframe__observation_id=kwargs["observation_id"],
         )
 
-        self.market_review = get_object_or_404(
-            MarketReview.objects.select_related(
-                "observation",
-                "observation_timeframe__timeframe",
-            ),
-            pk=kwargs["market_review_id"],
-            observation=self.observation,
+        self.observation_timeframe = (
+            self.observation_market_level.observation_timeframe
         )
+        self.observation = self.observation_timeframe.observation
 
         return super().dispatch(request, *args, **kwargs)
 
     def get_queryset(self):
-        return MarketReviewNote.objects.filter(
-            market_review=self.market_review,
+        return ObservationMarketLevelNote.objects.filter(
+            observation_market_level=self.observation_market_level,
         )
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context.update({
             "observation": self.observation,
-            "market_review": self.market_review,
+            "observation_timeframe": self.observation_timeframe,
+            "observation_market_level": self.observation_market_level,
         })
         return context
 
@@ -50,16 +56,16 @@ class MarketReviewNoteBaseView:
         )
 
 
-class MarketReviewNoteCreateView(
-    MarketReviewNoteBaseView,
+class ObservationMarketLevelNoteCreateView(
+    ObservationMarketLevelNoteBaseView,
     CreateView,
 ):
-    model = MarketReviewNote
-    form_class = MarketReviewNoteCreateForm
-    template_name = "market/market_review_note/form.html"
+    model = ObservationMarketLevelNote
+    form_class = ObservationMarketLevelNoteCreateForm
+    template_name = "market/observation_market_level_note/form.html"
 
     def form_valid(self, form):
-        form.instance.market_review = self.market_review
+        form.instance.observation_market_level = self.observation_market_level
         return super().form_valid(form)
 
     def get_context_data(self, **kwargs):
@@ -68,13 +74,13 @@ class MarketReviewNoteCreateView(
         return context
 
 
-class MarketReviewNoteUpdateView(
-    MarketReviewNoteBaseView,
+class ObservationMarketLevelNoteUpdateView(
+    ObservationMarketLevelNoteBaseView,
     UpdateView,
 ):
-    model = MarketReviewNote
-    form_class = MarketReviewNoteCreateForm
-    template_name = "market/market_review_note/form.html"
+    model = ObservationMarketLevelNote
+    form_class = ObservationMarketLevelNoteCreateForm
+    template_name = "market/observation_market_level_note/form.html"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -82,18 +88,18 @@ class MarketReviewNoteUpdateView(
         return context
 
 
-class MarketReviewNoteDetailView(
-    MarketReviewNoteBaseView,
+class ObservationMarketLevelNoteDetailView(
+    ObservationMarketLevelNoteBaseView,
     DetailView,
 ):
-    model = MarketReviewNote
-    template_name = "market/market_review_note/detail.html"
-    context_object_name = "market_review_note"
+    model = ObservationMarketLevelNote
+    template_name = "market/observation_market_level_note/detail.html"
+    context_object_name = "observation_market_level_note"
 
 
-class MarketReviewNoteDeleteView(
-    MarketReviewNoteBaseView,
+class ObservationMarketLevelNoteDeleteView(
+    ObservationMarketLevelNoteBaseView,
     DeleteView,
 ):
-    model = MarketReviewNote
-    template_name = "market/market_review_note/delete.html"
+    model = ObservationMarketLevelNote
+    template_name = "market/observation_market_level_note/delete.html"
