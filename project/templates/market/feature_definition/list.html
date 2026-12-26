@@ -1,0 +1,89 @@
+
+{% extends "base.html" %}
+
+{% block title %}Feature Definitions | Trading Research{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Feature Definitions</h1>
+        <p>Manage your feature definitions.</p>
+    </div>
+
+    <a href="{% url 'market:feature-definition-create' %}"
+       class="btn btn-primary">
+        Add Feature
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>All Features</h2>
+        <span class="text-muted">{{ page_obj.paginator.count }} items</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for feature in feature_definitions %}
+                    <tr>
+                        <td><strong>{{ feature.name }}</strong></td>
+                        <td>
+                            <div class="table-actions">
+                                <a href="{% url 'market:feature-definition-detail' feature.pk %}"
+                                   class="btn btn-sm btn-secondary">
+                                    View
+                                </a>
+
+                                <a href="{% url 'market:feature-definition-update' feature.pk %}"
+                                   class="btn btn-sm btn-secondary">
+                                    Edit
+                                </a>
+
+                                <a href="{% url 'market:feature-definition-delete' feature.pk %}"
+                                   class="btn btn-sm btn-danger">
+                                    Delete
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="2" class="empty-state">
+                            No feature definitions found.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if is_paginated %}
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page=1" class="btn btn-sm btn-secondary">First</a>
+                <a href="?page={{ page_obj.previous_page_number }}"
+                   class="btn btn-sm btn-secondary">Previous</a>
+            {% endif %}
+
+            <span class="pagination-info">
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            </span>
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}"
+                   class="btn btn-sm btn-secondary">Next</a>
+                <a href="?page={{ page_obj.paginator.num_pages }}"
+                   class="btn btn-sm btn-secondary">Last</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

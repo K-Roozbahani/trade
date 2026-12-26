@@ -1,0 +1,43 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ feature_definition.name }} | Feature Definitions{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>{{ feature_definition.name }}</h1>
+        <p>Feature Definition Details</p>
+    </div>
+
+    <div class="table-actions">
+        <a href="{% url 'market:feature-definition-update' feature_definition.pk %}"
+           class="btn btn-primary">
+            Edit
+        </a>
+
+        <a href="{% url 'market:feature-definition-delete' feature_definition.pk %}"
+           class="btn btn-danger">
+            Delete
+        </a>
+
+        <a href="{% url 'market:feature-definition-list' %}"
+           class="btn btn-secondary">
+            Back to List
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>General Information</h2>
+    </div>
+
+    <div class="detail-grid">
+        <div class="detail-item">
+            <label>Name</label>
+            <p>{{ feature_definition.name }}</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -51,7 +51,13 @@ from market.views.feature_category import (
     FeatureCategoryListView,
     FeatureCategoryUpdateView,
 )
-from market.views.feature_definition import FeatureDefinitionCreateView
+from market.views.feature_definition import (
+    FeatureDefinitionCreateView,
+    FeatureDefinitionDeleteView,
+    FeatureDefinitionDetailView,
+    FeatureDefinitionListView,
+    FeatureDefinitionUpdateView,
+)
 from market.views.market_level import (
     MarketLevelCreateView,
     MarketLevelDeleteView,
@@ -266,9 +272,29 @@ urlpatterns = [
 
     # Feature Definitions
     path(
+        "feature-definitions/",
+        FeatureDefinitionListView.as_view(),
+        name="feature-definition-list",
+    ),
+    path(
         "feature-definitions/create/",
         FeatureDefinitionCreateView.as_view(),
         name="feature-definition-create",
+    ),
+    path(
+        "feature-definitions/<int:pk>/",
+        FeatureDefinitionDetailView.as_view(),
+        name="feature-definition-detail",
+    ),
+    path(
+        "feature-definitions/<int:pk>/update/",
+        FeatureDefinitionUpdateView.as_view(),
+        name="feature-definition-update",
+    ),
+    path(
+        "feature-definitions/<int:pk>/delete/",
+        FeatureDefinitionDeleteView.as_view(),
+        name="feature-definition-delete",
     ),
 
     # Market Levels
